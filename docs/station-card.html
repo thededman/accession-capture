@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accession Capture: station card</title>
+<style>
+  @page { size: letter; margin: 0.45in; }
+  :root {
+    --navy: #13294b; --primary: #2a56a1; --green: #22a73a;
+    --text: #16202e; --muted: #5f6b7d; --line: #cdd5e1; --soft: #f2f5f9;
+    --ok: #15803d; --ok-bg: #e3f5e7; --warn: #a85a06; --warn-bg: #fdf1dc; --bad: #b51e1e; --bad-bg: #fef1f1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font: 14.5px/1.45 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; background: #fff; }
+  .page { max-width: 7.6in; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 8px; }
+  .mark { position: relative; width: 34px; height: 34px; background: var(--primary); border-radius: 6px; color: #fff;
+          font-weight: 700; font-size: 14px; display: grid; place-items: center; padding-bottom: 3px; }
+  .mark::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 5px; height: 3px; background: var(--green); }
+  header h1 { margin: 0; font-size: 21px; font-weight: 600; }
+  header p { margin: 0 0 0 auto; color: #c3cee0; font-size: 13px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  ol.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
+       color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  ol.steps b { display: block; font-size: 16px; margin-bottom: 3px; }
+  ol.steps span { color: var(--muted); font-size: 13px; }
+  kbd { font: 600 12.5px/1 "IBM Plex Mono", Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 2px 5px; background: #fff; color: var(--text); }
+  .tips { margin: 10px 0 0; padding: 0 0 0 18px; color: var(--text); }
+  .tips li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12.5px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .tag svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok); }
+  .warn { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn); }
+  .bad { color: var(--bad); background: var(--bad-bg); border: 1px solid var(--bad); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .box h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .box p { margin: 0; font-size: 13px; }
+  footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="mark">AC</div>
+    <h1>Accession Capture</h1>
+    <p>Station card · keep by the camera</p>
+  </header>
+
+  <h2>Each case</h2>
+  <ol class="steps">
+    <li><div class="n">1</div><b>Scan the case number</b><span>Check the file name under the box. No picture yet.</span></li>
+    <li><div class="n">2</div><b>Place the slides</b><span>Check them on the screen.</span></li>
+    <li><div class="n">3</div><b>Press Take picture and save</b><span>or the <kbd>F2</kbd> key.</span></li>
+    <li><div class="n">4</div><b>Look for green SAVED</b><span>One short high beep. Next case.</span></li>
+  </ol>
+  <ul class="tips">
+    <li>Wrong case number scanned? Scan the right one (it replaces the first), or press <kbd>Esc</kbd> to clear.</li>
+    <li>Start of shift: <b>LIVE</b> on the picture, <b>Share connected</b> and <b>0 waiting</b> at the top right.</li>
+  </ul>
+
+  <h2>What the screen tells you</h2>
+  <table>
+    <thead><tr><th style="width:31%">You see</th><th style="width:21%">You hear</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="tag ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>SAVED</span></td>
+        <td>One short high beep</td>
+        <td>Saved. Next case.</td>
+      </tr>
+      <tr>
+        <td><span class="tag warn"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>SAME NAME AGAIN</span><br>
+            <span class="tag warn" style="margin-top:4px"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>ALREADY ON THE SHARE</span></td>
+        <td>Three rising beeps</td>
+        <td>Saved as <b>_2</b>; nothing was overwritten. Did you scan the same case twice? If it was a mistake, tell your supervisor.</td>
+      </tr>
+      <tr>
+        <td><span class="tag bad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>NOT SAVED</span></td>
+        <td>A long low buzz</td>
+        <td>Not saved. Read the message, press <kbd>F2</kbd> to try again. Keeps happening: call IT.</td>
+      </tr>
+      <tr>
+        <td><span class="tag bad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>NO CAMERA</span></td>
+        <td></td>
+        <td>Check the camera's USB cable. It comes back on its own. Close the camera maker's app if it is open.</td>
+      </tr>
+      <tr>
+        <td><span class="tag warn"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>SHARE NOT REACHABLE</span><br><span style="font-size:12.5px;color:var(--muted)">and "3 waiting" in amber</span></td>
+        <td></td>
+        <td><b>Keep working.</b> Pictures are safe on this PC and copy on their own when the share is back. Amber for over 15 minutes: call IT.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="cols" style="margin-top:14px">
+    <div class="box">
+      <h3>Closing the app</h3>
+      <p>If it says pictures have not reached the share, choose <b>No</b> and wait for <b>0 waiting</b>. If the share is down, <b>Yes</b> is safe: they copy next time the app opens on this PC, under the same Windows login.</p>
+    </div>
+    <div class="box">
+      <h3>Leave alone</h3>
+      <p><b>Settings</b> (camera, save folder, file-name ending) is for a supervisor or IT. Saved pictures are never deleted or renamed by the app: ask a supervisor to fix a wrong one.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>Pictures and case numbers are patient information: they go only to the case folder share. Report problems by time, not case number.</span>
+    <span style="white-space:nowrap">Version 1.0</span>
+  </footer>
+</div>
+</body>
+</html>

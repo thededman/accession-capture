@@ -5,6 +5,9 @@ scans the case-number QR, places the slides, and presses **Take picture and save
 picture is saved as `<case><ending>.jpg`, where the ending (for example `_Materials`) is set once in
 Settings.
 
+**For the techs:** [docs/user-guide.md](docs/user-guide.md), and a one-page card to print for the
+station: [docs/station-card.pdf](docs/station-card.pdf).
+
 It replaces the browser prototype (`docs/prototype/AccessionCapture.html`) and keeps its behaviour.
 
 ## Running it
