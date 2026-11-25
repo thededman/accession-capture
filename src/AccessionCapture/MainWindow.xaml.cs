@@ -24,12 +24,14 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<SessionEntry> _recent = [];
     private readonly Dictionary<string, SessionEntry> _byId = [];
     private readonly DispatcherTimer _watchdog = new() { Interval = TimeSpan.FromSeconds(1) };
+    /// <summary>After a save, the saved picture stays on screen this long (or until the next scan).</summary>
+    private readonly DispatcherTimer _savedHold = new() { Interval = TimeSpan.FromSeconds(2) };
 
     private Frame? _held;
     private Task<byte[]>? _heldJpeg;
     private WriteableBitmap? _wb;
     private long _seenFrame;
-    private bool _starting, _restartCamera, _closingConfirmed, _restoring;
+    private bool _starting, _restartCamera, _closingConfirmed;
     private DateTimeOffset _nextCameraTry = DateTimeOffset.MinValue, _nextShareProbe = DateTimeOffset.MinValue;
     private bool? _shareOk;
 
@@ -58,11 +60,8 @@ public partial class MainWindow : Window
     private async void OnLoaded(object? sender, RoutedEventArgs e)
     {
         UpdateModeMenu();
-        // Fill the ending before ticking the box: ticking it saves the box's text as the kept ending.
-        _restoring = true;
-        if (App.Settings.KeepEnding) Ending.Text = App.Settings.KeptEnding;
-        KeepEnding.IsChecked = App.Settings.KeepEnding;
-        _restoring = false;
+        UpdateFileName();
+        _savedHold.Tick += (_, _) => { _savedHold.Stop(); if (!_busy) GoLive(); };
 
         var orphans = _spool.Recover();
         foreach (var item in _spool.Pending()) AddEntry(item, fromEarlier: true);
@@ -189,13 +188,13 @@ public partial class MainWindow : Window
         if (f == null || DateTimeOffset.Now - f.TakenAt > TimeSpan.FromSeconds(2))
         {
             // Never save an old frame left over from before the camera stopped.
-            SetBanner(Kind.Bad, "NOT SAVED", "No picture from the camera. Check it is on and connected, then scan again.");
+            SetBanner(Kind.Bad, "NOT SAVED", "No picture from the camera. Check it is on and connected, then press F2 again.");
             Beeper.Bad();
             return false;
         }
 
         _held = f;
-        _heldJpeg = Task.Run(() => CameraService.EncodeJpegAsync(f)); // ready long before the ending is scanned
+        _heldJpeg = Task.Run(() => CameraService.EncodeJpegAsync(f));
         var still = BitmapSource.Create(f.Width, f.Height, 96, 96, PixelFormats.Bgr32, null, f.Pixels, f.Stride);
         still.Freeze();
         Still.Source = still;
@@ -233,8 +232,8 @@ public partial class MainWindow : Window
 
     private void ResetForNext(bool keepBanner)
     {
+        _savedHold.Stop();
         CaseNo.Text = "";
-        if (KeepEnding.IsChecked != true) Ending.Text = "";
         GoLive();
         if (!keepBanner) SetBanner(Kind.Info, "Cleared", "Ready: scan the case number.");
         CaseNo.Focus();
@@ -245,7 +244,7 @@ public partial class MainWindow : Window
     private static bool IsAdvance(KeyEventArgs e) =>
         e.Key == Key.Enter || e.Key == Key.Return || (e.Key == Key.Tab && Keyboard.Modifiers == ModifierKeys.None);
 
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (_busy)
         {
@@ -256,7 +255,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.F2)
         {
             e.Handled = true;
-            Snap();
+            await CaptureAndSave();
         }
         else if (e.Key == Key.Escape)
         {
@@ -272,47 +271,26 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private async void CaseNo_KeyDown(object sender, KeyEventArgs e)
+    private void CaseNo_KeyDown(object sender, KeyEventArgs e)
     {
         if (!IsAdvance(e) || _busy) return;
         e.Handled = true;
-        await CaseScanned();
+        CaseScanned();
     }
 
-    private async Task CaseScanned()
+    /// <summary>The scanner's Enter after a case number: nothing is taken yet, so the slides can be placed first.</summary>
+    private void CaseScanned()
     {
         if (Naming.Clean(CaseNo.Text).Length == 0) return;
-        if (_held == null && !TakePicture()) return;
-        if (KeepEnding.IsChecked == true && Naming.Clean(Ending.Text).Length > 0)
-        {
-            await Save();
-            return;
-        }
-        SetBanner(Kind.Info, "Picture taken", "Now scan the ending.");
-        Ending.Focus();
-        Ending.SelectAll();
+        SetBanner(Kind.Info, "Case number scanned", "Place the slides, then press Take picture and save (F2).");
+        CaseNo.SelectAll(); // a new scan replaces this number instead of adding to it
     }
 
-    private async void Ending_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (!IsAdvance(e) || _busy) return;
-        e.Handled = true;
-        await Save();
-    }
-
-    private void Snap()
-    {
-        if (TakePicture())
-        {
-            SetBanner(Kind.Info, "Picture taken", "Scan the case number.");
-            CaseNo.Focus();
-        }
-    }
-
-    private async Task Save()
+    /// <summary>The one button (or F2): takes the picture now and saves it as case number + ending.</summary>
+    private async Task CaptureAndSave()
     {
         if (_busy) return;
-        var baseName = Naming.BaseName(CaseNo.Text, Ending.Text);
+        var baseName = Naming.BaseName(CaseNo.Text, App.Settings.FileEnding);
         if (baseName.Length == 0)
         {
             SetBanner(Kind.Warn, "Scan the case number first", "There is no case number, so there is no file name yet.");
@@ -320,7 +298,8 @@ public partial class MainWindow : Window
             CaseNo.Focus();
             return;
         }
-        if (_held == null && !TakePicture()) return;
+        _savedHold.Stop();
+        if (!TakePicture()) { CaseNo.Focus(); CaseNo.SelectAll(); return; }
 
         _busy = true;
         byte[]? jpeg = null;
@@ -346,17 +325,25 @@ public partial class MainWindow : Window
                 SetBanner(Kind.Ok, "SAVED", $"{item.WantedName} · {Kb(item.Size)}");
                 Beeper.Saved();
             }
-            if (KeepEnding.IsChecked == true) { App.Settings.KeptEnding = Ending.Text; App.SaveSettings(); }
             _uploader.Wake();
-            ResetForNext(keepBanner: true);
+
+            // Ready for the next case; the saved picture stays up briefly so the tech sees what was saved.
+            CaseNo.Text = "";
+            TagText.Text = "SAVED";
+            TagText.Foreground = Brushes.White;
+            LiveTag.Background = (Brush)FindResource("SavedFill");
+            _savedHold.Start();
+            CaseNo.Focus();
             ok = true;
         }
         catch (Exception ex)
         {
             App.Log.Write(LogEvents.NotSaved, baseName + ".jpg", jpeg?.Length ?? 0, ex.Message);
-            SetBanner(Kind.Bad, "NOT SAVED", ex.Message + " The picture is still on screen: press Enter to try again, or Esc to retake.");
+            GoLive();
+            SetBanner(Kind.Bad, "NOT SAVED", ex.Message + " Press F2 to try again.");
             Beeper.Bad();
-            Ending.Focus();
+            CaseNo.Focus();
+            CaseNo.SelectAll();
         }
         finally
         {
@@ -378,7 +365,7 @@ public partial class MainWindow : Window
             CaseNo.Text = typed;
             CaseNo.CaretIndex = typed.Length;
         }
-        if (enter) await CaseScanned();
+        if (enter) CaseScanned();
     }
 
     // ------------------------------------------------------------------ results
@@ -482,23 +469,22 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ buttons and settings
 
-    private void Snap_Click(object sender, RoutedEventArgs e) { if (!_busy) Snap(); }
-    private async void Save_Click(object sender, RoutedEventArgs e) => await Save();
+    private async void Capture_Click(object sender, RoutedEventArgs e) => await CaptureAndSave();
     private void Clear_Click(object sender, RoutedEventArgs e) { if (!_busy) ResetForNext(keepBanner: false); }
 
     private void Fields_Changed(object sender, TextChangedEventArgs e)
     {
-        var b = Naming.BaseName(CaseNo.Text, Ending.Text);
-        FileName.Text = b.Length > 0 ? b + ".jpg" : "";
+        UpdateFileName();
+        // A new scan ends the look at the last saved picture.
+        if (CaseNo.Text.Length > 0 && _savedHold.IsEnabled) { _savedHold.Stop(); GoLive(); }
     }
 
-    private void KeepEnding_Changed(object sender, RoutedEventArgs e)
+    private void UpdateFileName()
     {
-        if (_restoring) return;
-        App.Settings.KeepEnding = KeepEnding.IsChecked == true;
-        App.Settings.KeptEnding = App.Settings.KeepEnding ? Ending.Text : "";
-        App.SaveSettings();
-        CaseNo.Focus();
+        var b = Naming.BaseName(CaseNo.Text, App.Settings.FileEnding);
+        FileName.Text = b.Length > 0 ? b + ".jpg" : "";
+        var ending = Naming.Clean(App.Settings.FileEnding);
+        EndingNote.Text = ending.Length > 0 ? $"Ending {ending} is added to every name (set in Settings)." : "Named by case number only (an ending can be set in Settings).";
     }
 
     private void Appearance_Click(object sender, RoutedEventArgs e)
@@ -533,10 +519,7 @@ public partial class MainWindow : Window
         dlg.ShowDialog();
         UpdateModeMenu();
         RefreshTheme();
-        _restoring = true;
-        if (App.Settings.KeepEnding && Ending.Text.Length == 0) Ending.Text = App.Settings.KeptEnding;
-        KeepEnding.IsChecked = App.Settings.KeepEnding;
-        _restoring = false;
+        UpdateFileName();
         if (App.Settings.SharePath != oldShare)
         {
             App.Log.Write("SETTINGS", "", 0, $"share changed from {oldShare} to {App.Settings.SharePath}");

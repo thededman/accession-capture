@@ -21,7 +21,10 @@
             <TextBlock x:Name="ShareNote" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
                        Text="Pictures are saved on this PC first, then copied here and checked. Nothing goes anywhere else."/>
 
-            <CheckBox x:Name="KeepEnding" Margin="0,16,0,0" Content="Keep the ending for every case (one scan saves)"/>
+            <TextBlock Style="{StaticResource Caption}" Text="Ending added to every file name" Margin="0,16,0,5"/>
+            <TextBox x:Name="FileEnding" Style="{StaticResource FieldBox}" FontFamily="{StaticResource Mono}"/>
+            <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="For example _Materials, which saves S26-1234_Materials.jpg. Leave it empty to name files by the case number only."/>
 
             <TextBlock Style="{StaticResource Caption}" Text="Appearance" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">

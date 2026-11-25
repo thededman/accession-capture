@@ -81,41 +81,28 @@
             <Border Grid.Column="2" Style="{StaticResource Panel}">
                 <DockPanel Margin="20,18">
                     <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="The picture is taken on the case-number scan. F2 takes it early; Esc clears for a retake."/>
+                               Text="Scan the case number, place the slides, then press Take picture and save (F2). Esc clears."/>
 
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource Caption}" Text="1. Scan case number"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="Scan case number"/>
                         <TextBox x:Name="CaseNo" Style="{StaticResource ScanBox}" PreviewKeyDown="CaseNo_KeyDown" TextChanged="Fields_Changed"
                                  AutomationProperties.Name="Case number"/>
 
-                        <TextBlock Style="{StaticResource Caption}" Text="2. Scan ending" Margin="0,14,0,5"/>
-                        <TextBox x:Name="Ending" Style="{StaticResource ScanBox}" PreviewKeyDown="Ending_KeyDown" TextChanged="Fields_Changed"
-                                 AutomationProperties.Name="Ending"/>
-
-                        <CheckBox x:Name="KeepEnding" Margin="0,10,0,0" Checked="KeepEnding_Changed" Unchecked="KeepEnding_Changed"
-                                  Content="Keep this ending for every case (one scan saves)"/>
-
-                        <TextBlock Style="{StaticResource Caption}" Text="File name" Margin="0,16,0,3"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="File name" Margin="0,14,0,3"/>
                         <TextBlock x:Name="FileName" FontFamily="{StaticResource Mono}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" MinHeight="24"/>
+                        <TextBlock x:Name="EndingNote" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
 
-                        <UniformGrid Columns="2" Margin="0,16,0,0">
-                            <Button Style="{StaticResource Btn}" Margin="0,0,5,0" Click="Snap_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconCamera}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Take picture (F2)"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource BtnPrimary}" Margin="5,0,0,0" Click="Save_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconSave}" Stroke="White" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Save (Enter)"/>
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
+                        <Button x:Name="CaptureBtn" Style="{StaticResource BtnPrimary}" Margin="0,16,0,0" MinHeight="64" FontSize="19" Click="Capture_Click"
+                                AutomationProperties.Name="Take picture and save">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconCamera}" Stroke="White" Width="24" Height="24" Margin="0,0,10,0"/>
+                                <TextBlock Text="Take picture and save (F2)" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button Style="{StaticResource Btn}" Margin="0,10,0,0" Click="Clear_Click">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconRotate}" Margin="0,0,8,0"/>
-                                <TextBlock Text="Clear / retake (Esc)"/>
+                                <TextBlock Text="Clear (Esc)"/>
                             </StackPanel>
                         </Button>
 
