@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accession Capture</title>
+<style>
+  :root {
+    --bg: #14171c; --panel: #1e232b; --line: #323a46; --text: #eef1f5; --muted: #9aa5b4;
+    --accent: #3d8bfd; --ok: #1f9d55; --warn: #d98e04; --bad: #d64545;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.4 "Segoe UI", Arial, sans-serif; display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  header label { color: var(--muted); font-size: 13px; }
+  select, button, input[type=text] { font: inherit; color: var(--text); background: #262c36; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  #folderName { font-weight: 600; }
+  #folderName.missing { color: var(--bad); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 400px; }
+  .stage { position: relative; background: #000; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .stage video, .stage img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+  .tag { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+  .tag.live { background: var(--ok); }
+  .tag.held { background: var(--warn); color: #000; }
+  .res { position: absolute; bottom: 10px; left: 12px; color: var(--muted); font-size: 12px; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 4px; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .field input[type=text] { width: 100%; font-size: 24px; padding: 10px 12px; }
+  .field input[type=text]:focus { outline: 3px solid var(--accent); border-color: var(--accent); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+  .preview { font-size: 13px; color: var(--muted); }
+  .preview b { display: block; color: var(--text); font-size: 18px; word-break: break-all; min-height: 26px; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 12px; font-size: 16px; }
+  #status { padding: 14px; border-radius: 8px; font-size: 18px; font-weight: 600; background: #262c36; border: 1px solid var(--line); word-break: break-word; }
+  #status.ok { background: var(--ok); border-color: var(--ok); }
+  #status.warn { background: var(--warn); border-color: var(--warn); color: #000; }
+  #status.bad { background: var(--bad); border-color: var(--bad); }
+  h2 { font-size: 13px; color: var(--muted); margin: 6px 0 0; text-transform: uppercase; letter-spacing: .05em; }
+  #recent { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  #recent li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  #recent span { color: var(--muted); white-space: nowrap; }
+  .keys { font-size: 12px; color: var(--muted); margin-top: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Accession Capture</h1>
+  <label for="camera">Camera</label>
+  <select id="camera"></select>
+  <button id="pickFolder">Choose save folder</button>
+  <span>Saving to: <span id="folderName" class="missing">not set</span></span>
+</header>
+
+<main>
+  <div class="stage">
+    <video id="video" autoplay playsinline muted></video>
+    <img id="still" alt="Captured picture" hidden>
+    <div id="tag" class="tag live">LIVE</div>
+    <div id="res" class="res"></div>
+  </div>
+
+  <aside>
+    <div class="field">
+      <label for="caseNo">1. Scan case number</label>
+      <input type="text" id="caseNo" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="ending">2. Scan ending</label>
+      <input type="text" id="ending" autocomplete="off" spellcheck="false">
+    </div>
+    <label class="check"><input type="checkbox" id="keepEnding"> Keep this ending for every case (one scan saves)</label>
+
+    <div class="preview">File name<b id="fileName"></b></div>
+
+    <div class="row">
+      <button id="snap">Take picture (F2)</button>
+      <button id="save" class="primary">Save (Enter)</button>
+    </div>
+    <div class="row">
+      <button id="clear">Clear / retake (Esc)</button>
+    </div>
+
+    <div id="status">Starting camera...</div>
+
+    <h2>Saved this session</h2>
+    <ul id="recent"></ul>
+
+    <div class="keys">Place slides, scan the case number (picture is taken on that scan), scan the ending, and the file saves. F2 takes the picture early. Esc clears.</div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const video = $('video'), still = $('still'), tag = $('tag'), res = $('res');
+  const caseNo = $('caseNo'), ending = $('ending'), keepEnding = $('keepEnding');
+  const fileNameEl = $('fileName'), statusEl = $('status'), recent = $('recent');
+  const cameraSel = $('camera'), folderNameEl = $('folderName');
+
+  let stream = null, heldBlob = null, heldUrl = null, dirHandle = null, saving = false;
+  const canFS = 'showDirectoryPicker' in window;
+
+  /* ---------- helpers ---------- */
+  function setStatus(msg, kind) { statusEl.textContent = msg; statusEl.className = kind || ''; }
+
+  let audioCtx = null;
+  function beep(good) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = good ? 880 : 220;
+      g.gain.value = 0.15;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + (good ? 0.12 : 0.6));
+    } catch (e) { /* sound is optional */ }
+  }
+
+  function clean(s) { return s.replace(/[\\\/:*?"<>|\x00-\x1f]/g, '').trim(); }
+  function baseName() { return clean(caseNo.value) + clean(ending.value); }
+  function updateName() { const b = baseName(); fileNameEl.textContent = b ? b + '.jpg' : ''; }
+  function kb(n) { return Math.round(n / 1024).toLocaleString() + ' KB'; }
+
+  /* ---------- remember the folder between sessions ---------- */
+  function idb() {
+    return new Promise((resolve, reject) => {
+      const r = indexedDB.open('accession-capture', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+  async function idbSet(key, val) {
+    const db = await idb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    });
+  }
+  async function idbGet(key) {
+    const db = await idb();
+    return new Promise((resolve, reject) => {
+      const r = db.transaction('kv').objectStore('kv').get(key);
+      r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+    });
+  }
+
+  function showFolder() {
+    if (!canFS) { folderNameEl.textContent = 'Downloads folder (browser cannot save direct)'; folderNameEl.className = ''; return; }
+    folderNameEl.textContent = dirHandle ? dirHandle.name : 'not set';
+    folderNameEl.className = dirHandle ? '' : 'missing';
+  }
+
+  async function pickFolder() {
+    if (!canFS) { setStatus('This browser cannot save straight to a folder. Use Chrome or Edge.', 'bad'); return; }
+    try {
+      dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      try { await idbSet('dir', dirHandle); } catch (e) { /* will just ask again next time */ }
+      showFolder();
+      setStatus('Save folder set. Ready to scan.', '');
+      caseNo.focus();
+    } catch (e) {
+      if (e.name !== 'AbortError') setStatus('Could not open that folder: ' + e.message, 'bad');
+    }
+  }
+
+  async function ensureFolder() {
+    if (!dirHandle) return false;
+    const opts = { mode: 'readwrite' };
+    if ((await dirHandle.queryPermission(opts)) === 'granted') return true;
+    return (await dirHandle.requestPermission(opts)) === 'granted';
+  }
+
+  /* ---------- camera ---------- */
+  async function startCamera(deviceId) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    const v = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+    if (deviceId) v.deviceId = { exact: deviceId };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    } catch (e) {
+      setStatus('Camera not available: ' + e.message + '. Close the Visualizer app and any other program using the camera, then reload this page.', 'bad');
+      return;
+    }
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    const s = stream.getVideoTracks()[0].getSettings();
+    res.textContent = s.width + ' x ' + s.height;
+    await listCameras(s.deviceId);
+    if (s.deviceId) localStorage.setItem('accession-camera', s.deviceId);
+    setStatus(dirHandle || !canFS ? 'Ready to scan.' : 'Choose the save folder to begin.', dirHandle || !canFS ? '' : 'warn');
+  }
+
+  async function listCameras(activeId) {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    cameraSel.innerHTML = '';
+    cams.forEach((c, i) => {
+      const o = document.createElement('option');
+      o.value = c.deviceId; o.textContent = c.label || 'Camera ' + (i + 1);
+      if (c.deviceId === activeId) o.selected = true;
+      cameraSel.appendChild(o);
+    });
+  }
+
+  function grab() {
+    return new Promise((resolve, reject) => {
+      if (!video.videoWidth) { reject(new Error('Camera has no picture yet')); return; }
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('Could not make the picture')), 'image/jpeg', 0.92);
+    });
+  }
+
+  async function takePicture() {
+    try {
+      heldBlob = await grab();
+    } catch (e) { setStatus(e.message, 'bad'); beep(false); return false; }
+    if (heldUrl) URL.revokeObjectURL(heldUrl);
+    heldUrl = URL.createObjectURL(heldBlob);
+    still.src = heldUrl; still.hidden = false; video.hidden = true;
+    tag.textContent = 'PICTURE TAKEN'; tag.className = 'tag held';
+    return true;
+  }
+
+  function goLive() {
+    heldBlob = null;
+    if (heldUrl) { URL.revokeObjectURL(heldUrl); heldUrl = null; }
+    still.hidden = true; video.hidden = false;
+    tag.textContent = 'LIVE'; tag.className = 'tag live';
+  }
+
+  function reset(keepStatus) {
+    caseNo.value = '';
+    if (!keepEnding.checked) ending.value = '';
+    updateName(); goLive();
+    if (!keepStatus) setStatus('Cleared. Ready to scan.', '');
+    caseNo.focus();
+  }
+
+  /* ---------- save ---------- */
+  async function exists(name) {
+    try { await dirHandle.getFileHandle(name); return true; }
+    catch (e) { if (e.name === 'NotFoundError') return false; throw e; }
+  }
+
+  async function save() {
+    if (saving) return;
+    const base = baseName();
+    if (!clean(caseNo.value)) { setStatus('Scan the case number first.', 'warn'); beep(false); caseNo.focus(); return; }
+    saving = true;
+    try {
+      if (!heldBlob && !(await takePicture())) return;
+      const blob = heldBlob;
+      let name = base + '.jpg', renamed = false;
+
+      if (canFS) {
+        if (!dirHandle) { setStatus('Choose the save folder first (top of the screen).', 'bad'); beep(false); return; }
+        if (!(await ensureFolder())) { setStatus('Folder access was not allowed. Click "Choose save folder" again.', 'bad'); beep(false); return; }
+        let n = 2;
+        while (await exists(name)) { name = base + '_' + n + '.jpg'; n++; renamed = true; }
+        const fh = await dirHandle.getFileHandle(name, { create: true });
+        const w = await fh.createWritable();
+        await w.write(blob);
+        await w.close();
+        const check = await (await dirHandle.getFileHandle(name)).getFile();
+        if (check.size !== blob.size) throw new Error('File size on disk (' + check.size + ') does not match the picture (' + blob.size + ')');
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span></span>';
+      li.firstChild.textContent = name;
+      li.lastChild.textContent = new Date().toLocaleTimeString() + ' , ' + kb(blob.size);
+      recent.prepend(li);
+      while (recent.children.length > 12) recent.lastChild.remove();
+
+      if (renamed) { setStatus('That name already existed. Saved as ' + name + ' (' + kb(blob.size) + '). Check for a duplicate scan.', 'warn'); beep(false); }
+      else { setStatus('SAVED ' + name + ' (' + kb(blob.size) + ')', 'ok'); beep(true); }
+      reset(true);
+    } catch (e) {
+      setStatus('NOT SAVED: ' + e.message, 'bad'); beep(false);
+    } finally {
+      saving = false;
+    }
+  }
+
+  /* ---------- scanner / keyboard flow ---------- */
+  caseNo.addEventListener('keydown', async e => {
+    if (e.key !== 'Enter' && e.key !== 'Tab') return;
+    e.preventDefault();
+    if (!clean(caseNo.value)) return;
+    if (!heldBlob) await takePicture();
+    if (keepEnding.checked && clean(ending.value)) { save(); return; }
+    setStatus('Picture taken. Now scan the ending.', '');
+    ending.focus(); ending.select();
+  });
+
+  ending.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== 'Tab') return;
+    e.preventDefault();
+    save();
+  });
+
+  caseNo.addEventListener('input', updateName);
+  ending.addEventListener('input', updateName);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F2') { e.preventDefault(); takePicture().then(ok => { if (ok) { setStatus('Picture taken. Scan the case number.', ''); caseNo.focus(); } }); }
+    if (e.key === 'Escape') { e.preventDefault(); reset(false); }
+  });
+
+  $('snap').addEventListener('click', () => takePicture().then(ok => { if (ok) { setStatus('Picture taken. Scan the case number.', ''); caseNo.focus(); } }));
+  $('save').addEventListener('click', save);
+  $('clear').addEventListener('click', () => reset(false));
+  $('pickFolder').addEventListener('click', pickFolder);
+  cameraSel.addEventListener('change', () => startCamera(cameraSel.value));
+  keepEnding.addEventListener('change', () => localStorage.setItem('accession-keep', keepEnding.checked ? '1' : ''));
+
+  /* ---------- start ---------- */
+  (async function init() {
+    keepEnding.checked = !!localStorage.getItem('accession-keep');
+    if (canFS) { try { dirHandle = (await idbGet('dir')) || null; } catch (e) { dirHandle = null; } }
+    showFolder();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('This browser cannot use the camera. Open this file in Chrome or Edge.', 'bad'); return;
+    }
+    await startCamera(localStorage.getItem('accession-camera') || undefined);
+    caseNo.focus();
+  })();
+})();
+</script>
+</body>
+</html>
