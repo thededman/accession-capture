@@ -6,4 +6,4 @@ outside sessions (testing at the station, meetings).
 
 | Date | Hours | What was done |
 |---|---|---|
-| 2026-11-25 | 0.3 | The project, the GitHub repo and issue #1; the stack (C# / .NET 10 WPF, approved as an exception); the spool and verified background upload with 26 tests including a flaky-share simulation; the Windows app (camera at full resolution, scan flow, banner and beeps, settings, light/dark); `--selftest`; the single .exe (71 MB). Not yet run on the station: no SSH there yet. |
+| 2026-11-25 | 0.6 | The project, the GitHub repo and issue #1; the stack (C# / .NET 10 WPF, approved as an exception); the spool and verified background upload; the Windows app; `--selftest`; the single .exe. Tested on the Parallels Windows 11 VM against the test camera and the real share: self-test 11/11, the scan flow by hand. Fixed four problems the test found (camera switch on unplug, kept ending lost on restart, stale frame shown as LIVE, list clipped). 30 tests. |

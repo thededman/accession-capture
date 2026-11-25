@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     private Task<byte[]>? _heldJpeg;
     private WriteableBitmap? _wb;
     private long _seenFrame;
-    private bool _starting, _restartCamera, _closingConfirmed;
+    private bool _starting, _restartCamera, _closingConfirmed, _restoring;
     private DateTimeOffset _nextCameraTry = DateTimeOffset.MinValue, _nextShareProbe = DateTimeOffset.MinValue;
     private bool? _shareOk;
 
@@ -58,8 +58,11 @@ public partial class MainWindow : Window
     private async void OnLoaded(object? sender, RoutedEventArgs e)
     {
         UpdateModeMenu();
-        KeepEnding.IsChecked = App.Settings.KeepEnding;
+        // Fill the ending before ticking the box: ticking it saves the box's text as the kept ending.
+        _restoring = true;
         if (App.Settings.KeepEnding) Ending.Text = App.Settings.KeptEnding;
+        KeepEnding.IsChecked = App.Settings.KeepEnding;
+        _restoring = false;
 
         var orphans = _spool.Recover();
         foreach (var item in _spool.Pending()) AddEntry(item, fromEarlier: true);
@@ -97,9 +100,14 @@ public partial class MainWindow : Window
         {
             NoCamera.Text = "Starting the camera…";
             NoCamera.Visibility = Visibility.Visible;
+            await _camera.StopAsync(); // let go of a camera that failed, even if no other one is found
+            ShowNoCamera();
             var cams = await CameraService.ListAsync();
             var cam = CameraService.Choose(cams, App.Settings.CameraId, App.Settings.CameraName);
-            if (cam == null) throw new CameraException("No camera found. Plug in the document camera; it will start on its own.");
+            if (cam == null)
+                throw new CameraException(App.Settings.CameraName is { Length: > 0 } want
+                    ? $"{want} is not connected. Plug it in: it will start on its own. (To use a different camera, choose it in Settings.)"
+                    : "No camera found. Plug in the document camera: it will start on its own.");
 
             await _camera.StartAsync(cam);
             App.Settings.CameraId = cam.Id;
@@ -107,7 +115,8 @@ public partial class MainWindow : Window
             App.SaveSettings();
             ResText.Text = $"{cam.Name} · {_camera.FormatText}";
             NoCamera.Visibility = Visibility.Collapsed;
-            App.Log.Write("CAMERA", "", 0, $"started {cam.Name}: {_camera.FormatText}");
+            if (_held == null) GoLive();
+            App.Log.Write("CAMERA", "", 0, $"started {cam.Name}: {_camera.FormatText.Replace(" · ", ", ")}");
             if (_camera.Shared)
                 SetBanner(Kind.Warn, "Camera is shared", "Another program is using the camera, so the resolution is not ours to choose. Close it (for example the Visualizer app) and press Esc.");
             else if (BannerTitle.Text is "Starting" or "Camera problem")
@@ -205,9 +214,21 @@ public partial class MainWindow : Window
         Still.Source = null;
         Still.Visibility = Visibility.Collapsed;
         Preview.Visibility = Visibility.Visible;
+        if (!_camera.Running) { ShowNoCamera(); return; }
         TagText.Text = "LIVE";
         TagText.Foreground = Brushes.White;
         LiveTag.Background = (Brush)FindResource("SavedFill");
+    }
+
+    /// <summary>No camera: a black stage, never the last frame dressed up as live. A picture already taken stays.</summary>
+    private void ShowNoCamera()
+    {
+        Preview.Source = null;
+        _wb = null;
+        if (_held != null) return;
+        TagText.Text = "NO CAMERA";
+        TagText.Foreground = Brushes.White;
+        LiveTag.Background = (Brush)FindResource("BadFill");
     }
 
     private void ResetForNext(bool keepBanner)
@@ -316,8 +337,8 @@ public partial class MainWindow : Window
             entry.ExpectRename = dupe;
             if (dupe)
             {
-                SetBanner(Kind.Warn, "SAVED · same name again",
-                    $"{item.WantedName} was already scanned this session. This one will be saved as {item.BaseName}_2 (or next free). Check for a duplicate scan.");
+                SetBanner(Kind.Warn, "SAVED · same name again", $"Already scanned this session, so this one gets _2. Check for a duplicate scan.");
+                _dupeBannerFor = item.Id;
                 Beeper.Warn();
             }
             else
@@ -374,10 +395,12 @@ public partial class MainWindow : Window
     private void OnUploaded(UploadResult r)
     {
         if (_byId.TryGetValue(r.Item.Id, out var entry)) entry.MarkOnShare(r.FinalName, r.Renamed);
+        if (r.Renamed && entry?.ExpectRename == true && _dupeBannerFor == r.Item.Id && _bannerKind == Kind.Warn)
+            BannerDetail.Text = $"Already scanned this session: saved as {r.FinalName}. Check for a duplicate scan.";
         if (r.Renamed && entry?.ExpectRename != true)
         {
-            SetBanner(Kind.Warn, "NAME ALREADY ON THE SHARE",
-                $"{r.Item.WantedName} already existed, so this picture was saved as {r.FinalName}. Nothing was overwritten. Check for a duplicate scan.");
+            SetBanner(Kind.Warn, "ALREADY ON THE SHARE",
+                $"Saved as {r.FinalName}; nothing was overwritten. Check for a duplicate scan.");
             Beeper.Warn();
         }
         UpdateSpoolUi();
@@ -404,10 +427,8 @@ public partial class MainWindow : Window
         if (pending > 0 && shareDown)
         {
             SpoolNotice.Visibility = Visibility.Visible;
-            SpoolNoticeText.Text =
-                $"{pending} picture{(pending == 1 ? " is" : "s are")} saved on this PC, waiting for {App.Settings.SharePath}. " +
-                "They copy on their own when the share is back. Keep scanning." +
-                (_uploader.LastError is { } err ? $"\nLast error: {err}" : "");
+            SpoolNoticeText.Text = $"{pending} saved on this PC, waiting for the share. They copy on their own: keep scanning.";
+            SpoolNotice.ToolTip = $"Waiting for {App.Settings.SharePath}" + (_uploader.LastError is { } err ? $"\nLast error: {err}" : "");
         }
         else
         {
@@ -418,6 +439,7 @@ public partial class MainWindow : Window
     }
 
     private Kind _bannerKind = Kind.Info;
+    private string? _dupeBannerFor;
 
     /// <summary>Re-colours everything that took its colours in code, after light/dark changes.</summary>
     private void RefreshTheme()
@@ -430,6 +452,7 @@ public partial class MainWindow : Window
 
     private void SetBanner(Kind kind, string title, string detail)
     {
+        if (title != BannerTitle.Text || detail != BannerDetail.Text) _dupeBannerFor = null;
         _bannerKind = kind;
         var (bg, fg, icon) = kind switch
         {
@@ -471,6 +494,7 @@ public partial class MainWindow : Window
 
     private void KeepEnding_Changed(object sender, RoutedEventArgs e)
     {
+        if (_restoring) return;
         App.Settings.KeepEnding = KeepEnding.IsChecked == true;
         App.Settings.KeptEnding = App.Settings.KeepEnding ? Ending.Text : "";
         App.SaveSettings();
@@ -509,7 +533,10 @@ public partial class MainWindow : Window
         dlg.ShowDialog();
         UpdateModeMenu();
         RefreshTheme();
+        _restoring = true;
+        if (App.Settings.KeepEnding && Ending.Text.Length == 0) Ending.Text = App.Settings.KeptEnding;
         KeepEnding.IsChecked = App.Settings.KeepEnding;
+        _restoring = false;
         if (App.Settings.SharePath != oldShare)
         {
             App.Log.Write("SETTINGS", "", 0, $"share changed from {oldShare} to {App.Settings.SharePath}");

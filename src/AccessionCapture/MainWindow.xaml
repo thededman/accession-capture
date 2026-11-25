@@ -81,7 +81,7 @@
             <Border Grid.Column="2" Style="{StaticResource Panel}">
                 <DockPanel Margin="20,18">
                     <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="Place the slides, scan the case number (the picture is taken on that scan), then scan the ending: the file saves. F2 takes the picture early. Esc clears for a retake."/>
+                               Text="The picture is taken on the case-number scan. F2 takes it early; Esc clears for a retake."/>
 
                     <StackPanel DockPanel.Dock="Top">
                         <TextBlock Style="{StaticResource Caption}" Text="1. Scan case number"/>
@@ -120,7 +120,7 @@
                         </Button>
 
                         <!-- The big result banner -->
-                        <Border x:Name="Banner" Margin="0,16,0,0" CornerRadius="8" Padding="16,14" MinHeight="92"
+                        <Border x:Name="Banner" Margin="0,14,0,0" CornerRadius="8" Padding="16,12" MinHeight="84"
                                 Background="{DynamicResource Surface2}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -148,11 +148,11 @@
                         <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"/>
                     </StackPanel>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                         <ItemsControl x:Name="Recent" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,7">
+                                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,7,6,7">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>

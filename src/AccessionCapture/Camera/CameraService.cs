@@ -55,11 +55,9 @@ public sealed class CameraService : IAsyncDisposable
         i.SourceKind == MediaFrameSourceKind.Color &&
         (i.MediaStreamType == MediaStreamType.VideoRecord || i.MediaStreamType == MediaStreamType.VideoPreview);
 
-    /// <summary>Picks the saved camera by id, then by name (its id changes if moved to another USB port), else the first.</summary>
+    /// <summary>The saved camera; see <see cref="AccessionCapture.Core.CameraChoice"/>. Never silently another camera.</summary>
     public static CameraInfo? Choose(IReadOnlyList<CameraInfo> cams, string? id, string? name) =>
-        cams.FirstOrDefault(c => c.Id == id)
-        ?? cams.FirstOrDefault(c => !string.IsNullOrEmpty(name) && c.Name == name)
-        ?? cams.FirstOrDefault();
+        AccessionCapture.Core.CameraChoice.Choose(cams, c => c.Id, c => c.Name, id, name);
 
     public async Task StartAsync(CameraInfo cam)
     {

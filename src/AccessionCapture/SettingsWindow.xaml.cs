@@ -32,8 +32,11 @@ public partial class SettingsWindow : Window
         {
             var cams = await CameraService.ListAsync();
             Cameras.ItemsSource = cams;
-            Cameras.SelectedItem = CameraService.Choose(cams, s.CameraId, s.CameraName);
-            CameraNote.Text = cams.Count == 0 ? "No camera found." : "The largest resolution the camera offers is used.";
+            var current = CameraService.Choose(cams, s.CameraId, s.CameraName);
+            Cameras.SelectedItem = current;
+            CameraNote.Text = cams.Count == 0 ? "No camera found."
+                : current == null ? $"{s.CameraName} is not connected. Choose it again when it is back, or choose another."
+                : "The largest resolution the camera offers is used.";
         }
         catch (Exception ex)
         {
@@ -93,7 +96,7 @@ public partial class SettingsWindow : Window
             return;
         }
         s.SharePath = path;
-        if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; }
+        if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; } // nothing chosen: keep waiting for the saved camera
         s.KeepEnding = KeepEnding.IsChecked == true;
         s.Appearance = ModeDark.IsChecked == true ? "dark" : ModeLight.IsChecked == true ? "light" : "system";
         App.SaveSettings();

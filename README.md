@@ -20,6 +20,10 @@ One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anyw
 
 With **Keep this ending** ticked, the ending stays filled in and one case-number scan saves.
 
+The app keeps to the camera chosen in Settings. If it is unplugged, the screen goes black with NO
+CAMERA and it waits for that camera: it never switches to another one (a laptop or room camera
+would save pictures of the room under case numbers).
+
 ## How a picture is saved (never lost, never overwritten)
 
 1. The full-resolution frame on screen at the case scan is encoded as JPEG (quality 92).
