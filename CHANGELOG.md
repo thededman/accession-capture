@@ -6,7 +6,10 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
-## [1.0.0] — not yet released (waiting for the station test)
+## [1.0.0] — 2026-11-25
+
+Tested on the Parallels Windows 11 VM against the test camera and the real share. Not yet run on
+the lab PC, with a real scanner, or with the beeps heard (David chose to release; see #2).
 
 ### Added
 - **Accession Capture as a Windows app** (#1), replacing the browser prototype. One .exe, no
