@@ -1,0 +1,103 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using AccessionCapture.Camera;
+using AccessionCapture.Core;
+using Microsoft.Win32;
+
+namespace AccessionCapture;
+
+public partial class SettingsWindow : Window
+{
+    private readonly Spool _spool;
+
+    public SettingsWindow(Spool spool)
+    {
+        InitializeComponent();
+        _spool = spool;
+        Loaded += OnLoaded;
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        var s = App.Settings;
+        SharePath.Text = s.SharePath;
+        KeepEnding.IsChecked = s.KeepEnding;
+        ModeSystem.IsChecked = s.Appearance == "system";
+        ModeLight.IsChecked = s.Appearance == "light";
+        ModeDark.IsChecked = s.Appearance == "dark";
+        AboutText.Text = $"Version {typeof(App).Assembly.GetName().Version?.ToString(3)} · {_spool.PendingCount} waiting in the spool · data in {App.Paths.Root}";
+
+        try
+        {
+            var cams = await CameraService.ListAsync();
+            Cameras.ItemsSource = cams;
+            Cameras.SelectedItem = CameraService.Choose(cams, s.CameraId, s.CameraName);
+            CameraNote.Text = cams.Count == 0 ? "No camera found." : "The largest resolution the camera offers is used.";
+        }
+        catch (Exception ex)
+        {
+            CameraNote.Text = "Could not list cameras: " + ex.Message;
+        }
+    }
+
+    private void Browse_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { Title = "Where to save pictures", InitialDirectory = SharePath.Text };
+        if (dlg.ShowDialog(this) == true) SharePath.Text = dlg.FolderName;
+    }
+
+    private async void Test_Click(object sender, RoutedEventArgs e)
+    {
+        var dir = SharePath.Text.Trim();
+        ShareNote.Text = "Testing…";
+        try
+        {
+            await Task.Run(() =>
+            {
+                if (!Directory.Exists(dir)) throw new IOException($"Cannot reach {dir}.");
+                var probe = Path.Combine(dir, $"~ac_writetest_{Guid.NewGuid():N}.tmp");
+                var bytes = new byte[4096];
+                File.WriteAllBytes(probe, bytes);
+                var len = new FileInfo(probe).Length;
+                File.Delete(probe);
+                if (len != bytes.Length) throw new IOException("The test file did not read back at the right size.");
+            }).WaitAsync(TimeSpan.FromSeconds(20));
+            ShareNote.Text = "OK: this PC can write to that folder and read the size back.";
+            ShareNote.Foreground = (System.Windows.Media.Brush)FindResource("OkText");
+        }
+        catch (Exception ex)
+        {
+            ShareNote.Text = ex is TimeoutException ? "No answer from the share in 20 seconds." : "Not OK: " + ex.Message;
+            ShareNote.Foreground = (System.Windows.Media.Brush)FindResource("BadText");
+        }
+    }
+
+    private void OpenLogs_Click(object sender, RoutedEventArgs e) => Open(App.Paths.Logs);
+    private void OpenSpool_Click(object sender, RoutedEventArgs e) => Open(App.Paths.Spool);
+
+    private static void Open(string folder)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true }); }
+        catch (Exception) { /* nothing to do */ }
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Settings;
+        var path = SharePath.Text.Trim();
+        if (path.Length == 0)
+        {
+            ShareNote.Text = "Enter the folder to save to.";
+            ShareNote.Foreground = (System.Windows.Media.Brush)FindResource("BadText");
+            return;
+        }
+        s.SharePath = path;
+        if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; }
+        s.KeepEnding = KeepEnding.IsChecked == true;
+        s.Appearance = ModeDark.IsChecked == true ? "dark" : ModeLight.IsChecked == true ? "light" : "system";
+        App.SaveSettings();
+        Appearance.Apply(s.Appearance);
+        DialogResult = true;
+    }
+}

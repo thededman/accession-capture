@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Precipio tokens (Light). Keep in step with precipio.css. -->
+    <SolidColorBrush x:Key="Bg" Color="#f2f5f9"/>
+    <SolidColorBrush x:Key="Surface" Color="#ffffff"/>
+    <SolidColorBrush x:Key="Surface2" Color="#f7f9fc"/>
+    <SolidColorBrush x:Key="Line" Color="#e2e7ef"/>
+    <SolidColorBrush x:Key="LineStrong" Color="#cdd5e1"/>
+    <SolidColorBrush x:Key="Text" Color="#16202e"/>
+    <SolidColorBrush x:Key="Muted" Color="#5f6b7d"/>
+    <SolidColorBrush x:Key="Primary" Color="#2a56a1"/>
+    <SolidColorBrush x:Key="PrimaryFill" Color="#2a56a1"/>
+    <SolidColorBrush x:Key="PrimaryFillHover" Color="#21447f"/>
+    <SolidColorBrush x:Key="PrimarySubtle" Color="#eaf0f9"/>
+    <SolidColorBrush x:Key="TopBar" Color="#13294b"/>
+    <SolidColorBrush x:Key="Accent" Color="#22a73a"/>
+    <SolidColorBrush x:Key="SavedFill" Color="#1a9e52"/>
+    <SolidColorBrush x:Key="BadFill" Color="#d42b2b"/>
+    <SolidColorBrush x:Key="WarnFill" Color="#e8a317"/>
+    <SolidColorBrush x:Key="OnWarn" Color="#16202e"/>
+    <SolidColorBrush x:Key="OkText" Color="#15803d"/>
+    <SolidColorBrush x:Key="WarnText" Color="#a85a06"/>
+    <SolidColorBrush x:Key="BadText" Color="#b51e1e"/>
+    <SolidColorBrush x:Key="WarnSubtle" Color="#fef8eb"/>
+    <SolidColorBrush x:Key="OkSubtle" Color="#eefbf3"/>
+    <SolidColorBrush x:Key="Stage" Color="#000000"/>
+</ResourceDictionary>

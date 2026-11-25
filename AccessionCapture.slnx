@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AccessionCapture.Core/AccessionCapture.Core.csproj" />
+    <Project Path="src/AccessionCapture/AccessionCapture.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AccessionCapture.Core.Tests/AccessionCapture.Core.Tests.csproj" />

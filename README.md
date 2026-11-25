@@ -1,0 +1,92 @@
+# Accession Capture
+
+A Windows 11 app for an accessioning station: slides sit under a USB document camera, the tech
+scans the case-number QR (the picture is taken on that scan), then the ending QR (for example
+`_Materials`), and the picture is saved as `<case><ending>.jpg`. No mouse needed.
+
+It replaces the browser prototype (`docs/prototype/AccessionCapture.html`) and keeps its behaviour.
+
+## Running it
+
+One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anywhere on the station
+(for example `C:\Tools\AccessionCapture\`) and pin it to the taskbar.
+
+| Key | What it does |
+|---|---|
+| Scan case number (Enter or Tab from the scanner) | Takes the picture and freezes it, then waits for the ending |
+| Scan ending (Enter or Tab) | Saves and resets for the next case |
+| F2 | Takes the picture early |
+| Esc | Clears for a retake |
+
+With **Keep this ending** ticked, the ending stays filled in and one case-number scan saves.
+
+## How a picture is saved (never lost, never overwritten)
+
+1. The full-resolution frame on screen at the case scan is encoded as JPEG (quality 92).
+2. It is written to the **local spool** (`%LocalAppData%\AccessionCapture\spool`), flushed to disk
+   and read back. Only then does the tech see the green **SAVED** banner.
+3. A background thread copies it to the share (`\\nhv-fileserver\Cases` by default) under a temp
+   name, reads it back (size and SHA-256), renames it into place **without replacing anything**,
+   checks the size on the share again, and only then removes it from the spool.
+4. If the share is down, pictures wait in the spool and retry (2 s, doubling to 60 s), oldest first.
+   The top bar shows how many are waiting; they also go on the next time the app opens.
+5. If the name already exists on the share, the picture is saved as `_2` (`_3`, ...) and the app
+   warns loudly (amber banner and three rising beeps). A second scan of a name already used this
+   session is warned about at once.
+
+Sounds: one short high beep = saved; three rising beeps = saved with a warning; a long low buzz =
+**NOT SAVED** (the picture stays on screen; Enter tries again).
+
+## Files on this PC
+
+| Where | What |
+|---|---|
+| `%LocalAppData%\AccessionCapture\settings.json` | Camera, save folder, keep-ending, appearance |
+| `%LocalAppData%\AccessionCapture\spool\` | Pictures waiting for the share |
+| `%LocalAppData%\AccessionCapture\spool\orphaned\` | Leftovers from a crash mid-save, kept aside (never uploaded, never deleted) |
+| `%LocalAppData%\AccessionCapture\logs\capture-YYYY-MM-DD.log` | One tab-separated line per event: time, event, file name, size, result |
+
+Log events: `SAVED-LOCAL`, `ON-SHARE`, `ON-SHARE-RENAMED`, `SHARE-RETRY`, `NOT-SAVED`, `ORPHAN`,
+plus camera and start/stop lines.
+
+## PHI
+
+Pictures and case numbers are PHI. The app talks to nothing but the camera, this PC's disk and the
+configured share: no telemetry, no update checks, no cloud calls. Never attach a picture or a real
+case number to an issue or pull request.
+
+## Self-test (for the station)
+
+```
+AccessionCapture.exe --selftest [--share \\server\folder] [--camera "name"] [--out report.json] [--keep]
+```
+
+Opens the real camera at full resolution, measures the frame rate, takes and encodes a picture,
+then saves through the same spool and uploader code the app uses: a normal save, a second save of
+the same name (must become `_2`), and a save while the share is unreachable (must wait, then copy).
+Test files (`ACCESSION-CAPTURE-SELFTEST_*`) are removed from the share afterwards unless `--keep`.
+Writes a JSON report to `%LocalAppData%\AccessionCapture\selftest-report.json`; exit code 0 = passed.
+
+The by-hand checks the self-test cannot do (the scanner, the beeps, the screen) are in
+[docs/station-test.md](docs/station-test.md).
+
+## Why this stack
+
+C# / .NET 10 with WPF, using Windows' own camera API (`Windows.Media.Capture`, Media Foundation:
+the same pipeline as the Windows Camera app). It talks to UVC cameras natively, gets the camera's
+full resolution and decodes MJPEG in Media Foundation, recovers from unplugging, and can share a
+camera another app holds. It publishes as one self-contained .exe. (An exception to the NestJS +
+React rule, approved by David on Nov 25 2026: a browser-based stack would reuse Chromium's camera
+path and the prototype's limits.)
+
+## Building
+
+On any machine with the .NET 10 SDK (it cross-builds from macOS):
+
+```
+dotnet test
+dotnet publish src/AccessionCapture -c Release -o publish
+```
+
+`src/AccessionCapture.Core` (spool, uploader, naming, settings, log) is plain .NET and fully tested,
+including against a simulated flaky share. `src/AccessionCapture` is the Windows app.

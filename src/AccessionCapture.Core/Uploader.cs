@@ -80,8 +80,8 @@ public sealed class Uploader : IDisposable
         }
     }
 
-    /// <summary>One attempt for one picture. Exposed for tests; the background loop calls it.</summary>
-    internal bool TryUpload(SpoolItem item)
+    /// <summary>One attempt for one picture. The background loop calls it; so do the self-test and the tests.</summary>
+    public bool TryUpload(SpoolItem item)
     {
         try
         {
