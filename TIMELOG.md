@@ -1,8 +1,9 @@
 # Time log
 
 One line per working day. Hours are measured from Claude session timestamps where they
-can be (`python3 ~/.claude/scripts/claude-hours.py "Accession Camera Capture"`), plus time
+can be (`python3 ~/.claude/scripts/claude-hours.py Accession-Camera`), plus time
 outside sessions (testing at the station, meetings).
 
 | Date | Hours | What was done |
 |---|---|---|
+| 2026-11-25 | 0.6 | The project, the GitHub repo and issue #1; the stack (C# / .NET 10 WPF, approved as an exception); the spool and verified background upload; the Windows app; `--selftest`; the single .exe. Tested on the Parallels Windows 11 VM against the test camera and the real share: self-test 11/11, the scan flow by hand. Fixed four problems the test found (camera switch on unplug, kept ending lost on restart, stale frame shown as LIVE, list clipped). 30 tests. |
