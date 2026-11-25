@@ -6,6 +6,10 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-11-25
+
+Documentation only; the app is unchanged from 1.0.0.
+
 ### Added
 - **Instructions for the accessioning techs** (#5): a guide with screenshots (`docs/user-guide.md`)
   and a one-page card to print for each station (`docs/station-card.pdf`). Why: David asked for
