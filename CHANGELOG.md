@@ -6,6 +6,11 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+### Added
+- **Instructions for the accessioning techs** (#5): a guide with screenshots (`docs/user-guide.md`)
+  and a one-page card to print for each station (`docs/station-card.pdf`). Why: David asked for
+  end-user instructions after the 1.0.0 release (Nov 25).
+
 ## [1.0.0] — 2026-11-25
 
 Tested on the Parallels Windows 11 VM against the test camera and the real share. Not yet run on
