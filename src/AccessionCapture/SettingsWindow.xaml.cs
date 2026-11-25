@@ -22,7 +22,7 @@ public partial class SettingsWindow : Window
     {
         var s = App.Settings;
         SharePath.Text = s.SharePath;
-        KeepEnding.IsChecked = s.KeepEnding;
+        FileEnding.Text = s.FileEnding;
         ModeSystem.IsChecked = s.Appearance == "system";
         ModeLight.IsChecked = s.Appearance == "light";
         ModeDark.IsChecked = s.Appearance == "dark";
@@ -97,7 +97,7 @@ public partial class SettingsWindow : Window
         }
         s.SharePath = path;
         if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; } // nothing chosen: keep waiting for the saved camera
-        s.KeepEnding = KeepEnding.IsChecked == true;
+        s.FileEnding = Naming.Clean(FileEnding.Text);
         s.Appearance = ModeDark.IsChecked == true ? "dark" : ModeLight.IsChecked == true ? "light" : "system";
         App.SaveSettings();
         Appearance.Apply(s.Appearance);

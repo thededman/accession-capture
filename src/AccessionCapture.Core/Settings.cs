@@ -11,8 +11,8 @@ public sealed class AppSettings
     public string? CameraId { get; set; }
     /// <summary>The camera's display name, used to find it again if its id changes (moved to another USB port).</summary>
     public string? CameraName { get; set; }
-    public bool KeepEnding { get; set; }
-    public string KeptEnding { get; set; } = "";
+    /// <summary>Added after the case number in every file name, for example "_Materials". May be empty.</summary>
+    public string FileEnding { get; set; } = "_Materials";
     /// <summary>"system", "light" or "dark".</summary>
     public string Appearance { get; set; } = "system";
 }
