@@ -13,6 +13,8 @@ public sealed class AppSettings
     public string? CameraName { get; set; }
     /// <summary>Added after the case number in every file name, for example "_Materials". May be empty.</summary>
     public string FileEnding { get; set; } = "_Materials";
+    /// <summary>Fill the case number from a QR code the camera sees (the folder's code).</summary>
+    public bool ReadQrFromCamera { get; set; } = true;
     /// <summary>"system", "light" or "dark".</summary>
     public string Appearance { get; set; } = "system";
 }

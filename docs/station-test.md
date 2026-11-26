@@ -28,6 +28,13 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | 11 | Reconnect, open the app | The two rows show "From earlier", copy on their own, count goes to 0 |
 | 12 | Unplug the camera, plug it back | Black stage, red NO CAMERA tag and Camera problem banner; it never switches to another camera; live again on its own within ~10 s |
 | 13 | Scan, F2, scan, F2 as fast as possible | Both saved under their own case numbers |
+| Q1 | Lay Folder A from `docs/test-codes.pdf` under the camera, box empty | Within about a second the box says `TEST-26-00123` and a QR tag shows it; banner "Case number read from the folder" |
+| Q2 | Press F2 | Saved as `TEST-26-00123_Materials.jpg`. Leave the folder there: the box stays empty |
+| Q3 | Take Folder A away for 2 s, put it back | The box fills again |
+| Q4 | Esc; with Folder A in view, hand-scan `TEST-26-00124` | Red CASE NUMBERS DON'T MATCH naming both; F2 refuses to save; Esc clears |
+| Q5 | Folder A and Folder B in view, box empty | Nothing fills; tag "2 QR codes in view: move one away" |
+| Q6 | Only the slide-label card in view | Nothing fills, no tag |
+| Q7 | Settings: untick the QR option | No tag, no filling; hand scanning works. Tick it again |
 | 14 | Check the log | One SAVED-LOCAL and one ON-SHARE (or ON-SHARE-RENAMED) line per picture, with sizes |
 | 14a | Settings: clear the ending, save; scan `TEST-0004`, F2 | Saved as `TEST-0004.jpg`. Put `_Materials` back |
 | 15 | Delete the TEST-* files from the share | |
