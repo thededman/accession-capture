@@ -6,6 +6,10 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-27
+
+Tested on the document camera with 1.2.0's station test (Nov 27).
+
 ### Added
 - **The camera reads the folder's QR code and fills in the case number** (#7). Put the folder under
   the camera and the number appears; no hand scan needed (the scanner still works). If the box holds
