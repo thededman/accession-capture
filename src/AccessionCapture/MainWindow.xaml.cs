@@ -409,8 +409,9 @@ public partial class MainWindow : Window
         _qrReading = true;
         try
         {
-            // Half size usually; every fourth try at full size when nothing was found, for a small or far code.
-            var factor = _qr.View == QrView.None && ++_qrRound % 4 == 0 ? 1 : 2;
+            // Every other read at full size: catches a small or far code, and a second code a half-size
+            // read misses (which must stop the fill).
+            var factor = ++_qrRound % 2 == 0 ? 1 : 2;
             var codes = await Task.Run(() =>
             {
                 var gray = _camera.GrayLatest(factor, out var w, out var h);

@@ -161,6 +161,23 @@ public class CaseQrTrackerTests
     }
 
     [Fact]
+    public void ASecondCodeReadOnlyNowAndThenStillBlocksTheFill()
+    {
+        // Found on the camera test (Nov 27): a sheet with two folder codes in view; the reader decoded
+        // only one of them in most frames, and that one filled the box.
+        var t = new CaseQrTracker();
+        t.Observe(["B2"], At(0));
+        t.Observe(["A1"], At(0.3));      // the other code, caught once
+        t.Observe(["B2"], At(0.6));
+        t.Observe(["B2"], At(0.9));
+        Assert.Equal(QrView.Several, t.View);
+        Assert.Null(t.FillFor(""));
+        t.Observe(["B2"], At(2.0));      // A1 not read for 1.7 s: really gone
+        t.Observe(["B2"], At(2.3));
+        Assert.Equal("B2", t.FillFor(""));
+    }
+
+    [Fact]
     public void MismatchBlocksAndMatchingClears()
     {
         var t = new CaseQrTracker();

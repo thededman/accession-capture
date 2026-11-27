@@ -20,9 +20,11 @@ public sealed class CaseQrTracker
 
     private string? _candidate;
     private int _candidateReads;
-    private DateTimeOffset _lastSeen = DateTimeOffset.MinValue;
     private string? _saved;
     private DateTimeOffset _savedLastSeen = DateTimeOffset.MinValue;
+    /// <summary>Every code read recently, with when it was last read. A code the reader catches only now
+    /// and then (part of a sheet, a second folder at an angle) still counts as in view for the hold time.</summary>
+    private readonly Dictionary<string, DateTimeOffset> _seen = new(Cmp);
 
     /// <summary>How long a code is kept after it stops being read (a hand passing over it).</summary>
     public TimeSpan HoldAfterLost { get; init; } = TimeSpan.FromSeconds(1.5);
@@ -34,49 +36,55 @@ public sealed class CaseQrTracker
     public QrView View { get; private set; } = QrView.None;
     /// <summary>The one code in view, once trusted; null otherwise.</summary>
     public string? Current { get; private set; }
-    /// <summary>Every code in the latest reading (for Several, all of them).</summary>
+    /// <summary>Every code read within the hold time (for Several, all of them).</summary>
     public IReadOnlyList<string> Visible { get; private set; } = [];
 
     public void Observe(IReadOnlyList<string> codes, DateTimeOffset now)
     {
         var distinct = codes.Where(c => c.Length > 0).Distinct(Cmp).ToList();
+        foreach (var c in distinct) _seen[c] = now;
+        foreach (var old in _seen.Where(kv => now - kv.Value > HoldAfterLost).Select(kv => kv.Key).ToList()) _seen.Remove(old);
 
         if (_saved != null && distinct.Contains(_saved, Cmp)) _savedLastSeen = now;
         if (_saved != null && now - _savedLastSeen > SavedGone) _saved = null;
 
-        if (distinct.Count == 0)
+        Visible = _seen.Keys.Order(Cmp).ToList();
+        if (Visible.Count == 0)
         {
-            if (now - _lastSeen > HoldAfterLost)
-            {
-                View = QrView.None;
-                Current = null;
-                Visible = [];
-                _candidate = null;
-                _candidateReads = 0;
-            }
-            return;
-        }
-
-        _lastSeen = now;
-        if (distinct.Count > 1)
-        {
-            View = QrView.Several;
+            View = QrView.None;
             Current = null;
-            Visible = distinct;
             _candidate = null;
             _candidateReads = 0;
             return;
         }
 
-        var code = distinct[0];
-        if (_candidate != null && Cmp.Equals(_candidate, code)) _candidateReads++;
-        else { _candidate = code; _candidateReads = 1; }
+        // The folder just saved, still lying there, is not a rival to the next folder.
+        var rivals = Visible.Where(c => _saved == null || !Cmp.Equals(c, _saved)).ToList();
+        if (rivals.Count > 1)
+        {
+            View = QrView.Several;
+            Current = null;
+            _candidate = null;
+            _candidateReads = 0;
+            return;
+        }
 
-        if (_candidateReads >= StableReads)
+        var code = rivals.Count == 1 ? rivals[0] : Visible[0];
+        if (distinct.Contains(code, Cmp))
+        {
+            if (_candidate != null && Cmp.Equals(_candidate, code)) _candidateReads++;
+            else { _candidate = code; _candidateReads = 1; }
+        }
+
+        if (_candidate != null && Cmp.Equals(_candidate, code) && _candidateReads >= StableReads)
         {
             View = QrView.One;
             Current = code;
-            Visible = distinct;
+        }
+        else if (View == QrView.Several || (Current != null && !Cmp.Equals(Current, code)))
+        {
+            View = QrView.None; // settling on a new code: nothing to act on yet
+            Current = null;
         }
     }
 
