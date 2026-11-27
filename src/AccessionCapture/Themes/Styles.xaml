@@ -82,6 +82,13 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
+    <!-- The main actions on the touch screen: one solid style, big enough for a gloved finger. -->
+    <Style x:Key="BtnHuge" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+        <Setter Property="MinHeight" Value="104"/>
+        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+
     <!-- Quiet icon button for the top bar. -->
     <Style x:Key="BarBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
         <Setter Property="Foreground" Value="#c3cee0"/>

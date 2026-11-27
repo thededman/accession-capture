@@ -89,25 +89,19 @@
             <Border Grid.Column="2" Style="{StaticResource Panel}">
                 <DockPanel Margin="20,18">
                     <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="Place the folder with its QR code in view (or scan the case number), check the slides, then press Take picture and save (F2). Esc clears."/>
+                               Text="Lay the samples or folder under the camera, label up (or scan the label). Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."/>
 
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource Caption}" Text="Scan case number"/>
-                        <TextBox x:Name="CaseNo" Style="{StaticResource ScanBox}" PreviewKeyDown="CaseNo_KeyDown" TextChanged="Fields_Changed"
+                        <TextBlock Style="{StaticResource Caption}" Text="Case number (read from the label, or scan it)"/>
+                        <TextBox x:Name="CaseNo" Style="{StaticResource ScanBox}" FontSize="32" Padding="12,10" PreviewKeyDown="CaseNo_KeyDown" TextChanged="Fields_Changed"
                                  AutomationProperties.Name="Case number"/>
 
-                        <TextBlock Style="{StaticResource Caption}" Text="File name" Margin="0,14,0,3"/>
-                        <TextBlock x:Name="FileName" FontFamily="{StaticResource Mono}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" MinHeight="24"/>
-                        <TextBlock x:Name="EndingNote" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="Saves as" Margin="0,12,0,3"/>
+                        <TextBlock x:Name="FileName" FontFamily="{StaticResource Mono}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MinHeight="22"/>
 
-                        <Button x:Name="CaptureBtn" Style="{StaticResource BtnPrimary}" Margin="0,16,0,0" MinHeight="64" FontSize="19" Click="Capture_Click"
-                                AutomationProperties.Name="Take picture and save">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconCamera}" Stroke="White" Width="24" Height="24" Margin="0,0,10,0"/>
-                                <TextBlock Text="Take picture and save (F2)" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource Btn}" Margin="0,10,0,0" Click="Clear_Click">
+                        <!-- One big button per ending (Settings), F2, F3, ... in order -->
+                        <StackPanel x:Name="EndingButtons" Margin="0,14,0,0"/>
+                        <Button Style="{StaticResource Btn}" Margin="0,10,0,0" MinHeight="64" FontSize="17" Click="Clear_Click">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource Icon}" Data="{StaticResource IconRotate}" Margin="0,0,8,0"/>
                                 <TextBlock Text="Clear (Esc)"/>

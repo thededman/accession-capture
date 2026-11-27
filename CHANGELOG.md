@@ -6,6 +6,22 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-27
+
+Tested on the document camera (station test T1–T5, Nov 27): a real 0.87 in CaseVu label reads.
+
+### Changed
+- **Two touches per case** (#9). The scan-ending step and the single "Take picture and save"
+  button are replaced by one big button per ending, **MATERIALS** (F2) and **DOCS** (F3): a tap takes
+  the picture and saves `<case>_MATERIALS.jpg` or `<case>_DOCS.jpg`. The case number stays after a
+  save, so both pictures of a case need one label; the next case's label replaces it. Two cases'
+  labels in view block saving. Larger touch targets for the new touch screens. Endings are set in
+  Settings (up to four). Why: David, Nov 27: "This is too many steps".
+
+### Added
+- The self-test reports how wide the smallest QR code in view is, and whether that is comfortable
+  for reading; the test sheet has a real-size 0.87 in label (#9).
+
 ## [1.1.0] — 2026-11-27
 
 Tested on the document camera with 1.2.0's station test (Nov 27).

@@ -22,7 +22,7 @@ public partial class SettingsWindow : Window
     {
         var s = App.Settings;
         SharePath.Text = s.SharePath;
-        FileEnding.Text = s.FileEnding;
+        Endings.Text = string.Join(Environment.NewLine, AppSettings.CleanEndings(s.Endings));
         ReadQr.IsChecked = s.ReadQrFromCamera;
         ModeSystem.IsChecked = s.Appearance == "system";
         ModeLight.IsChecked = s.Appearance == "light";
@@ -98,7 +98,7 @@ public partial class SettingsWindow : Window
         }
         s.SharePath = path;
         if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; } // nothing chosen: keep waiting for the saved camera
-        s.FileEnding = Naming.Clean(FileEnding.Text);
+        s.Endings = [.. AppSettings.CleanEndings(Endings.Text.Split('\n'))];
         s.ReadQrFromCamera = ReadQr.IsChecked == true;
         s.Appearance = ModeDark.IsChecked == true ? "dark" : ModeLight.IsChecked == true ? "light" : "system";
         App.SaveSettings();

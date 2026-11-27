@@ -22,10 +22,10 @@ internal sealed class FakeFrame
         }
     }
 
-    /// <summary>Draws a code centred at (cx, cy), <paramref name="size"/> pixels across, turned by <paramref name="degrees"/>.</summary>
-    public FakeFrame Draw(BarcodeFormat format, string text, int cx, int cy, int size, double degrees = 0)
+    /// <summary>Draws a code centred at (cx, cy), <paramref name="size"/> pixels across (margin included), turned by <paramref name="degrees"/>.</summary>
+    public FakeFrame Draw(BarcodeFormat format, string text, int cx, int cy, int size, double degrees = 0, int margin = 2)
     {
-        var m = new MultiFormatWriter().encode(text, format, 0, 0, new Dictionary<EncodeHintType, object> { [EncodeHintType.MARGIN] = 2 });
+        var m = new MultiFormatWriter().encode(text, format, 0, 0, new Dictionary<EncodeHintType, object> { [EncodeHintType.MARGIN] = margin });
         var a = degrees * Math.PI / 180;
         var (cos, sin) = (Math.Cos(a), Math.Sin(a));
         var half = size * 0.75; // covers the rotated square
@@ -42,6 +42,18 @@ internal sealed class FakeFrame
             var px = (byte)(dark ? 30 : 235); // printed black on white paper, as a camera sees it
             var i = (y * W + x) * 4;
             Bgra[i] = px; Bgra[i + 1] = px; Bgra[i + 2] = px;
+        }
+        return this;
+    }
+
+    /// <summary>A solid dark block, like a line of printed text beside a code.</summary>
+    public FakeFrame Dark(int x0, int y0, int x1, int y1)
+    {
+        for (var y = y0; y < y1; y++)
+        for (var x = x0; x < x1; x++)
+        {
+            var i = (y * W + x) * 4;
+            Bgra[i] = Bgra[i + 1] = Bgra[i + 2] = 30;
         }
         return this;
     }
@@ -108,130 +120,170 @@ public class QrReaderTests
     }
 }
 
+public class QrSizeTests
+{
+    // A real case label: 0.87" square, its QR code about 0.22" wide. Under a 3264-px-wide camera that
+    // covers ~11" (letter) the code is ~65 px; covering ~16.5" (tabloid) it is ~44 px.
+    [Theory]
+    [InlineData(65)]
+    [InlineData(90)]
+    [InlineData(200)]
+    public void ReportsAboutHowWideTheCodeIs(int codePx)
+    {
+        // Draw() sizes include a 2-module margin each side; a short case number is a 21-module code.
+        var drawn = codePx * 25 / 21;
+        var f = new FakeFrame().Draw(BarcodeFormat.QR_CODE, "TEST-26-00125", 1600, 1200, drawn);
+        var g = QrReader.ToGray(f.Bgra, FakeFrame.W, FakeFrame.H, f.Stride, 1, out var w, out var h);
+        var code = Assert.Single(QrReader.ReadWithSize(g, w, h));
+        Assert.Equal("TEST-26-00125", code.Text);
+        Assert.InRange(code.WidthPx, codePx * 0.8, codePx * 1.2);
+    }
+
+    [Theory]
+    [InlineData(1, 65)]
+    [InlineData(1, 90)]
+    [InlineData(2, 65)]
+    public void ALabelCodeWithAThinMarginAndTextBesideItReads(int margin, int codePx)
+    {
+        // CaseVu labels print the QR code close to the label's edge and text: margins of a module or two.
+        var modules = 21 + 2 * margin;
+        var drawn = codePx * modules / 21;
+        var f = new FakeFrame();
+        // White label around it, then dark "text" right at the code's margin on the right.
+        f.Draw(BarcodeFormat.QR_CODE, "TEST-26-00125", 1600, 1200, drawn, margin: margin);
+        f.Dark(1600 + drawn / 2 + 1, 1200 - drawn / 2, 1600 + drawn / 2 + 60, 1200 - drawn / 2 + 12);
+        f.Dark(1600 + drawn / 2 + 1, 1200, 1600 + drawn / 2 + 50, 1212);
+        Assert.Equal(["TEST-26-00125"], f.Read(factor: 1));
+    }
+
+    [Fact]
+    public void ALabelSizedCodeAtTabloidFieldReadsAtFullSize()
+    {
+        var f = new FakeFrame().Draw(BarcodeFormat.QR_CODE, "TEST-26-00125", 2000, 900, 44 * 25 / 21);
+        Assert.Equal(["TEST-26-00125"], f.Read(factor: 1));
+    }
+}
+
+public class EndingsTests
+{
+    [Fact]
+    public void DefaultsAreMaterialsThenDocs() =>
+        Assert.Equal(["_MATERIALS", "_DOCS"], new AppSettings().Endings);
+
+    [Fact]
+    public void CleanedForFileNamesWithoutBlanksOrRepeats() =>
+        Assert.Equal(["_MATERIALS", "_DOCS", "_SLIDES"],
+            AppSettings.CleanEndings([" _MATERIALS ", "", "_docs/", "_DOCS", "_SLIDES"]).Select(e => e.ToUpperInvariant()));
+
+    [Fact]
+    public void AtMostFourAndNeverNone()
+    {
+        Assert.Equal(4, AppSettings.CleanEndings(["_A", "_B", "_C", "_D", "_E"]).Count);
+        Assert.Equal(AppSettings.DefaultEndings, AppSettings.CleanEndings(["", "  ", "/"]));
+        Assert.Equal(AppSettings.DefaultEndings, AppSettings.CleanEndings(null));
+    }
+}
+
 public class CaseQrTrackerTests
 {
-    private static readonly DateTimeOffset T0 = new(2026, 11, 26, 9, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset T0 = new(2026, 11, 27, 9, 0, 0, TimeSpan.Zero);
     private static DateTimeOffset At(double s) => T0.AddSeconds(s);
 
-    [Fact]
-    public void FillsOnlyAfterTwoMatchingReads()
+    private static CaseQrTracker Seeing(params (string[] codes, double at)[] reads)
     {
         var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0));
-        Assert.Null(t.FillFor(""));        // one read could be a misread
+        foreach (var (codes, at) in reads) t.Observe(codes, At(at));
+        return t;
+    }
+
+    [Fact]
+    public void FillsAnEmptyBoxOnlyAfterTwoMatchingReads()
+    {
+        var t = Seeing((["A1"], 0));
+        Assert.Null(t.FillFor("", cameraOwnsBox: false));   // one read could be a misread
         t.Observe(["A1"], At(0.3));
-        Assert.Equal("A1", t.FillFor(""));
+        Assert.Equal("A1", t.FillFor("", cameraOwnsBox: false));
     }
 
     [Fact]
-    public void NeverFillsABoxThatHasText()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        Assert.Null(t.FillFor("B2"));
-    }
-
-    [Fact]
-    public void AFlickeringMisreadDoesNotFill()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A7"], At(0.3)); t.Observe(["A1"], At(0.6));
-        Assert.Null(t.FillFor(""));
-    }
+    public void AFlickeringMisreadDoesNotFill() =>
+        Assert.Null(Seeing((["A1"], 0), (["A7"], 0.3), (["A1"], 0.6)).FillFor("", false));
 
     [Fact]
     public void AHandPassingOverTheCodeDoesNotDropIt()
     {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        t.Observe([], At(1.0));
+        var t = Seeing((["A1"], 0), (["A1"], 0.3), ([], 1.0));
         Assert.Equal("A1", t.Current);
-        t.Observe([], At(2.0)); // gone for over 1.5 s
+        t.Observe([], At(2.0)); // not read for 1.7 s
         Assert.Null(t.Current);
         Assert.Equal(QrView.None, t.View);
     }
 
     [Fact]
-    public void TwoCodesFillNothing()
+    public void TheNextCasesLabelReplacesANumberTheCameraFilled()
     {
-        var t = new CaseQrTracker();
-        t.Observe(["A1", "B2"], At(0)); t.Observe(["A1", "B2"], At(0.3));
+        // MATERIALS and DOCS saved for A1; the next case's label goes under the camera.
+        var t = Seeing((["A1"], 0), (["A1"], 0.3), ([], 2.0), (["B2"], 2.3), (["B2"], 2.6));
+        Assert.Equal("B2", t.FillFor("A1", cameraOwnsBox: true));
+        Assert.Equal(QrBlock.None, t.BlockFor("B2"));
+    }
+
+    [Fact]
+    public void TheSameLabelStaysForASecondPicture()
+    {
+        var t = Seeing((["A1"], 0), (["A1"], 0.3));
+        Assert.Null(t.FillFor("A1", cameraOwnsBox: true)); // already there: nothing to change
+        Assert.Equal(QrBlock.None, t.BlockFor("A1"));
+    }
+
+    [Fact]
+    public void AHandTypedNumberIsNeverOverwrittenButADifferentLabelBlocks()
+    {
+        var t = Seeing((["A1"], 0), (["A1"], 0.3));
+        Assert.Null(t.FillFor("B2", cameraOwnsBox: false));
+        Assert.Equal(QrBlock.Mismatch, t.BlockFor("B2"));
+        Assert.Equal(QrBlock.None, t.BlockFor("a1"));      // same number, any case
+    }
+
+    [Fact]
+    public void TwoLabelsInViewFillNothingAndBlockSavingWhateverTheBoxSays()
+    {
+        var t = Seeing((["A1", "B2"], 0));
         Assert.Equal(QrView.Several, t.View);
-        Assert.Null(t.FillFor(""));
+        Assert.Null(t.FillFor("", false));
+        Assert.Null(t.FillFor("A1", true));
+        Assert.Equal(QrBlock.Several, t.BlockFor("A1"));  // even when the box matches one of them
+        Assert.Equal(QrBlock.None, t.BlockFor(""));        // nothing to save yet
     }
 
     [Fact]
-    public void ASecondCodeReadOnlyNowAndThenStillBlocksTheFill()
+    public void ASecondCodeReadOnlyNowAndThenStillBlocks()
     {
-        // Found on the camera test (Nov 27): a sheet with two folder codes in view; the reader decoded
-        // only one of them in most frames, and that one filled the box.
-        var t = new CaseQrTracker();
-        t.Observe(["B2"], At(0));
-        t.Observe(["A1"], At(0.3));      // the other code, caught once
-        t.Observe(["B2"], At(0.6));
-        t.Observe(["B2"], At(0.9));
+        // Found on the camera test (Nov 27): two folder codes in view, the reader decoded only one of
+        // them in most frames, and that one filled the box.
+        var t = Seeing((["B2"], 0), (["A1"], 0.3), (["B2"], 0.6), (["B2"], 0.9));
         Assert.Equal(QrView.Several, t.View);
-        Assert.Null(t.FillFor(""));
-        t.Observe(["B2"], At(2.0));      // A1 not read for 1.7 s: really gone
-        t.Observe(["B2"], At(2.3));
-        Assert.Equal("B2", t.FillFor(""));
+        Assert.Null(t.FillFor("", false));
+        t.Observe(["B2"], At(2.0)); t.Observe(["B2"], At(2.3)); // A1 not read for 2 s: really gone
+        Assert.Equal("B2", t.FillFor("", false));
     }
 
     [Fact]
-    public void MismatchBlocksAndMatchingClears()
+    public void SwappingCasesPassesThroughABlockedMomentNotAWrongSave()
     {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        Assert.Equal(["A1"], t.MismatchWith("B2"));
-        Assert.Null(t.MismatchWith("a1"));   // same number, any case
-        Assert.Null(t.MismatchWith(""));
+        // Old label still there while the new one arrives: for that moment saving is refused, so a
+        // tap cannot save the new samples under the old number.
+        var t = Seeing((["A1"], 0), (["A1"], 0.3), (["A1", "B2"], 0.6));
+        Assert.Equal(QrBlock.Several, t.BlockFor("A1"));
     }
 
     [Fact]
-    public void WithTwoCodesTheBoxMayMatchEither()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1", "B2"], At(0));
-        Assert.Null(t.MismatchWith("B2"));
-        Assert.Equal(["A1", "B2"], t.MismatchWith("C3"));
-    }
+    public void NothingInViewNeverBlocks() => Assert.Equal(QrBlock.None, new CaseQrTracker().BlockFor("B2"));
 
     [Fact]
-    public void NothingInViewNeverBlocks()
+    public void AfterEscTheLabelStillInViewFillsAgain()
     {
-        var t = new CaseQrTracker();
-        Assert.Null(t.MismatchWith("B2"));
-    }
-
-    [Fact]
-    public void TheFolderJustSavedDoesNotRefillOrBlock()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        t.Saved("A1", At(1));
-        t.Observe(["A1"], At(1.3)); // still lying under the camera
-        Assert.Null(t.FillFor(""));
-        Assert.Null(t.MismatchWith("B2"));  // tech scans the next case by hand: not blocked by the old folder
-    }
-
-    [Fact]
-    public void TheNextFolderFillsWhileTheSavedOneIsIgnored()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        t.Saved("A1", At(1));
-        t.Observe(["B2"], At(1.3)); t.Observe(["B2"], At(1.6));
-        Assert.Equal("B2", t.FillFor(""));
-    }
-
-    [Fact]
-    public void TheSavedFolderCanFillAgainAfterLeavingView()
-    {
-        var t = new CaseQrTracker();
-        t.Observe(["A1"], At(0)); t.Observe(["A1"], At(0.3));
-        t.Saved("A1", At(1));
-        t.Observe([], At(1.5)); t.Observe([], At(2.2)); // gone over 1 s (and past the 1.5 s hold)
-        t.Observe(["A1"], At(3.0)); t.Observe(["A1"], At(3.3));
-        Assert.Equal("A1", t.FillFor(""));
+        var t = Seeing((["A1"], 0), (["A1"], 0.3), (["A1"], 0.6));
+        Assert.Equal("A1", t.FillFor("", cameraOwnsBox: false));
     }
 }

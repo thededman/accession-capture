@@ -33,6 +33,8 @@ public partial class MainWindow : Window
     private bool _qrReading, _mismatchShown;
     /// <summary>The box holds a finished number (Enter from the scanner, or filled from the QR code), not one still being typed.</summary>
     private bool _caseFinished, _filling;
+    /// <summary>The number in the box came from a label (or has been saved from): the next case's label may replace it.</summary>
+    private bool _caseFromCamera;
     private int _qrRound;
 
     private Frame? _held;
@@ -68,6 +70,7 @@ public partial class MainWindow : Window
     private async void OnLoaded(object? sender, RoutedEventArgs e)
     {
         UpdateModeMenu();
+        BuildEndingButtons();
         UpdateFileName();
         _savedHold.Tick += (_, _) => { _savedHold.Stop(); if (!_busy) GoLive(); };
 
@@ -245,6 +248,7 @@ public partial class MainWindow : Window
         _savedHold.Stop();
         _mismatchShown = false;
         CaseNo.Text = "";
+        _caseFromCamera = false;
         GoLive();
         if (!keepBanner) SetBanner(Kind.Info, "Cleared", "Ready: scan the case number.");
         CaseNo.Focus();
@@ -257,16 +261,17 @@ public partial class MainWindow : Window
 
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        var ending = EndingForKey(e.Key);
         if (_busy)
         {
             if (IsAdvance(e)) _typeaheadEnter = true;
-            if (IsAdvance(e) || e.Key == Key.Escape || e.Key == Key.F2) e.Handled = true;
+            if (IsAdvance(e) || e.Key == Key.Escape || ending != null) e.Handled = true;
             return;
         }
-        if (e.Key == Key.F2)
+        if (ending != null)
         {
             e.Handled = true;
-            await CaptureAndSave();
+            await CaptureAndSave(ending);
         }
         else if (e.Key == Key.Escape)
         {
@@ -282,6 +287,26 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    /// <summary>F2 is the first ending's button, F3 the second, and so on.</summary>
+    private static string? EndingForKey(Key key)
+    {
+        var endings = AppSettings.CleanEndings(App.Settings.Endings);
+        var i = key - Key.F2;
+        return i >= 0 && i < endings.Count ? endings[i] : null;
+    }
+
+    private static string KeyFor(int i) => "F" + (i + 2);
+
+    /// <summary>"MATERIALS (F2) or DOCS (F3)", for the banner's hints.</summary>
+    private static string ButtonsHint()
+    {
+        var e = AppSettings.CleanEndings(App.Settings.Endings);
+        var parts = e.Select((x, i) => $"{Label(x)} ({KeyFor(i)})").ToList();
+        return parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " or " + parts[^1];
+    }
+
+    private static string Label(string ending) => ending.TrimStart('_', '-').ToUpperInvariant() is { Length: > 0 } l ? l : ending;
+
     private void CaseNo_KeyDown(object sender, KeyEventArgs e)
     {
         if (!IsAdvance(e) || _busy) return;
@@ -295,21 +320,20 @@ public partial class MainWindow : Window
         if (Naming.Clean(CaseNo.Text).Length == 0) return;
         _caseFinished = true;
         CaseNo.SelectAll(); // a new scan replaces this number instead of adding to it
-        if (App.Settings.ReadQrFromCamera && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        if (App.Settings.ReadQrFromCamera && _qr.BlockFor(CaseNo.Text) is var block and not QrBlock.None)
         {
-            ShowMismatch(seen);
-            Beeper.Bad();
+            ShowBlock(block, beep: true);
             return;
         }
         _mismatchShown = false;
-        SetBanner(Kind.Info, "Case number scanned", "Place the slides, then press Take picture and save (F2).");
+        SetBanner(Kind.Info, "Case number scanned", $"Place the slides, then tap {ButtonsHint()}.");
     }
 
-    /// <summary>The one button (or F2): takes the picture now and saves it as case number + ending.</summary>
-    private async Task CaptureAndSave()
+    /// <summary>An ending's button (or its F key): takes the picture now and saves it as case number + ending.</summary>
+    private async Task CaptureAndSave(string ending)
     {
         if (_busy) return;
-        var baseName = Naming.BaseName(CaseNo.Text, App.Settings.FileEnding);
+        var baseName = Naming.BaseName(CaseNo.Text, ending);
         if (baseName.Length == 0)
         {
             SetBanner(Kind.Warn, "Scan the case number first", "There is no case number, so there is no file name yet.");
@@ -317,10 +341,9 @@ public partial class MainWindow : Window
             CaseNo.Focus();
             return;
         }
-        if (App.Settings.ReadQrFromCamera && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        if (App.Settings.ReadQrFromCamera && _qr.BlockFor(CaseNo.Text) is var block and not QrBlock.None)
         {
-            ShowMismatch(seen);
-            Beeper.Bad();
+            ShowBlock(block, beep: true);
             return;
         }
         _savedHold.Stop();
@@ -351,12 +374,13 @@ public partial class MainWindow : Window
                 Beeper.Saved();
             }
             _uploader.Wake();
-
-            _qr.Saved(Naming.Clean(CaseNo.Text), DateTimeOffset.Now); // that folder may stay in view without refilling the box
             _mismatchShown = false;
 
-            // Ready for the next case; the saved picture stays up briefly so the tech sees what was saved.
-            CaseNo.Text = "";
+            // The case number stays for the next picture of this case (MATERIALS, then DOCS); the next
+            // case's label replaces it. The saved picture stays up briefly so the tech sees what was saved.
+            _caseFromCamera = true;
+            _caseFinished = true;
+            CaseNo.SelectAll(); // a hand scan replaces it
             TagText.Text = "SAVED";
             TagText.Foreground = Brushes.White;
             LiveTag.Background = (Brush)FindResource("SavedFill");
@@ -368,7 +392,7 @@ public partial class MainWindow : Window
         {
             App.Log.Write(LogEvents.NotSaved, baseName + ".jpg", jpeg?.Length ?? 0, ex.Message);
             GoLive();
-            SetBanner(Kind.Bad, "NOT SAVED", ex.Message + " Press F2 to try again.");
+            SetBanner(Kind.Bad, "NOT SAVED", ex.Message + " Tap the button again to retry.");
             Beeper.Bad();
             CaseNo.Focus();
             CaseNo.SelectAll();
@@ -455,43 +479,52 @@ public partial class MainWindow : Window
 
         if (_busy) return;
 
-        // Fill an empty box from the folder.
-        if (_qr.FillFor(CaseNo.Text) is { } fill)
+        // Fill an empty box from the label, or move a camera-filled box on to the next case's label.
+        if (_qr.FillFor(CaseNo.Text, _caseFromCamera) is { } fill)
         {
+            var replaced = Naming.Clean(CaseNo.Text).Length > 0;
             _filling = true;
             CaseNo.Text = fill;
             _filling = false;
             _caseFinished = true;
+            _caseFromCamera = true;
             CaseNo.Focus();
             CaseNo.SelectAll(); // a hand scan still replaces it
-            SetBanner(Kind.Info, "Case number read from the folder", "Check the slides, then press Take picture and save (F2).");
-            App.Log.Write("QR", fill, 0, "case number filled from the QR code in view");
+            SetBanner(Kind.Info, replaced ? "Next case read from the label" : "Case number read from the label",
+                $"Check the slides, then tap {ButtonsHint()}.");
+            App.Log.Write("QR", fill, 0, replaced ? "case number replaced by the next label in view" : "case number filled from the QR code in view");
             _mismatchShown = false;
             return;
         }
 
-        // A number in the box the folder disagrees with blocks saving; say so once, clear it when fixed.
-        if (_caseFinished && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        // Saving is refused while the box and the labels in view disagree; say so once, clear it when fixed.
+        var block = _caseFinished ? _qr.BlockFor(CaseNo.Text) : QrBlock.None;
+        if (block != QrBlock.None)
         {
-            if (!_mismatchShown) { ShowMismatch(seen); Beeper.Bad(); }
+            if (!_mismatchShown) ShowBlock(block, beep: block == QrBlock.Mismatch);
         }
         else if (_mismatchShown)
         {
             _mismatchShown = false;
             if (Naming.Clean(CaseNo.Text).Length > 0)
-                SetBanner(Kind.Info, _qr.View == QrView.None ? "Case number scanned" : "Case numbers match",
-                    "Check the slides, then press Take picture and save (F2).");
+                SetBanner(Kind.Info, _qr.View == QrView.None ? "Case number ready" : "Case numbers match",
+                    $"Check the slides, then tap {ButtonsHint()}.");
         }
     }
 
-    private void ShowMismatch(IReadOnlyList<string> seen)
+    private void ShowBlock(QrBlock block, bool beep)
     {
         _mismatchShown = true;
         var box = Naming.Clean(CaseNo.Text);
-        var camera = string.Join(" and ", seen);
-        SetBanner(Kind.Bad, "CASE NUMBERS DON'T MATCH",
-            $"The box says {box} but the folder under the camera says {camera}. Nothing is saved until they match: fix the box or the folder, or press Esc.");
-        App.Log.Write("QR", box, 0, $"mismatch: camera sees {camera}");
+        var camera = string.Join(" and ", _qr.Visible);
+        if (block == QrBlock.Several)
+            SetBanner(Kind.Warn, "MORE THAN ONE LABEL IN VIEW",
+                $"The camera sees {camera}. Move the other case's things away; nothing saves until one label is in view.");
+        else
+            SetBanner(Kind.Bad, "CASE NUMBERS DON'T MATCH",
+                $"The box says {box} but the label under the camera says {camera}. Nothing is saved until they match: fix the box or the label, or press Esc.");
+        if (beep) Beeper.Bad();
+        App.Log.Write("QR", box, 0, $"{(block == QrBlock.Several ? "several labels" : "mismatch")}: camera sees {camera}");
     }
 
     // ------------------------------------------------------------------ results
@@ -595,12 +628,29 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ buttons and settings
 
-    private async void Capture_Click(object sender, RoutedEventArgs e) => await CaptureAndSave();
+    /// <summary>One big button per ending, in order, with its F key.</summary>
+    private void BuildEndingButtons()
+    {
+        EndingButtons.Children.Clear();
+        var endings = AppSettings.CleanEndings(App.Settings.Endings);
+        for (var i = 0; i < endings.Count; i++)
+        {
+            var ending = endings[i];
+            var label = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+            label.Children.Add(new TextBlock { Text = Label(ending), FontSize = 28, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Brushes.White });
+            label.Children.Add(new TextBlock { Text = $"{KeyFor(i)} · saves …{ending}.jpg", FontSize = 13.5, HorizontalAlignment = HorizontalAlignment.Center, Foreground = new SolidColorBrush(Color.FromArgb(0xdd, 0xff, 0xff, 0xff)) });
+            var b = new Button { Content = label, Style = (Style)FindResource("BtnHuge"), Margin = new Thickness(0, i == 0 ? 0 : 10, 0, 0) };
+            System.Windows.Automation.AutomationProperties.SetName(b, "Save as " + Label(ending));
+            b.Click += async (_, _) => await CaptureAndSave(ending);
+            EndingButtons.Children.Add(b);
+        }
+    }
+
     private void Clear_Click(object sender, RoutedEventArgs e) { if (!_busy) ResetForNext(keepBanner: false); }
 
     private void Fields_Changed(object sender, TextChangedEventArgs e)
     {
-        if (!_filling) _caseFinished = false; // typing (a scan in progress): not finished until Enter
+        if (!_filling) { _caseFinished = false; _caseFromCamera = false; } // typing (a scan in progress): not finished until Enter
         UpdateFileName();
         // A new scan ends the look at the last saved picture.
         if (CaseNo.Text.Length > 0 && _savedHold.IsEnabled) { _savedHold.Stop(); GoLive(); }
@@ -608,10 +658,8 @@ public partial class MainWindow : Window
 
     private void UpdateFileName()
     {
-        var b = Naming.BaseName(CaseNo.Text, App.Settings.FileEnding);
-        FileName.Text = b.Length > 0 ? b + ".jpg" : "";
-        var ending = Naming.Clean(App.Settings.FileEnding);
-        EndingNote.Text = ending.Length > 0 ? $"Ending {ending} is added to every name (set in Settings)." : "Named by case number only (an ending can be set in Settings).";
+        var c = Naming.Clean(CaseNo.Text);
+        FileName.Text = c.Length == 0 ? "" : string.Join("\n", AppSettings.CleanEndings(App.Settings.Endings).Select(e => Naming.BaseName(c, e) + ".jpg"));
     }
 
     private void Appearance_Click(object sender, RoutedEventArgs e)
@@ -646,6 +694,7 @@ public partial class MainWindow : Window
         dlg.ShowDialog();
         UpdateModeMenu();
         RefreshTheme();
+        BuildEndingButtons();
         UpdateFileName();
         if (App.Settings.SharePath != oldShare)
         {
