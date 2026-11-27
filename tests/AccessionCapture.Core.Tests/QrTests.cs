@@ -22,10 +22,10 @@ internal sealed class FakeFrame
         }
     }
 
-    /// <summary>Draws a code centred at (cx, cy), <paramref name="size"/> pixels across, turned by <paramref name="degrees"/>.</summary>
-    public FakeFrame Draw(BarcodeFormat format, string text, int cx, int cy, int size, double degrees = 0)
+    /// <summary>Draws a code centred at (cx, cy), <paramref name="size"/> pixels across (margin included), turned by <paramref name="degrees"/>.</summary>
+    public FakeFrame Draw(BarcodeFormat format, string text, int cx, int cy, int size, double degrees = 0, int margin = 2)
     {
-        var m = new MultiFormatWriter().encode(text, format, 0, 0, new Dictionary<EncodeHintType, object> { [EncodeHintType.MARGIN] = 2 });
+        var m = new MultiFormatWriter().encode(text, format, 0, 0, new Dictionary<EncodeHintType, object> { [EncodeHintType.MARGIN] = margin });
         var a = degrees * Math.PI / 180;
         var (cos, sin) = (Math.Cos(a), Math.Sin(a));
         var half = size * 0.75; // covers the rotated square
@@ -42,6 +42,18 @@ internal sealed class FakeFrame
             var px = (byte)(dark ? 30 : 235); // printed black on white paper, as a camera sees it
             var i = (y * W + x) * 4;
             Bgra[i] = px; Bgra[i + 1] = px; Bgra[i + 2] = px;
+        }
+        return this;
+    }
+
+    /// <summary>A solid dark block, like a line of printed text beside a code.</summary>
+    public FakeFrame Dark(int x0, int y0, int x1, int y1)
+    {
+        for (var y = y0; y < y1; y++)
+        for (var x = x0; x < x1; x++)
+        {
+            var i = (y * W + x) * 4;
+            Bgra[i] = Bgra[i + 1] = Bgra[i + 2] = 30;
         }
         return this;
     }
@@ -125,6 +137,23 @@ public class QrSizeTests
         var code = Assert.Single(QrReader.ReadWithSize(g, w, h));
         Assert.Equal("TEST-26-00125", code.Text);
         Assert.InRange(code.WidthPx, codePx * 0.8, codePx * 1.2);
+    }
+
+    [Theory]
+    [InlineData(1, 65)]
+    [InlineData(1, 90)]
+    [InlineData(2, 65)]
+    public void ALabelCodeWithAThinMarginAndTextBesideItReads(int margin, int codePx)
+    {
+        // CaseVu labels print the QR code close to the label's edge and text: margins of a module or two.
+        var modules = 21 + 2 * margin;
+        var drawn = codePx * modules / 21;
+        var f = new FakeFrame();
+        // White label around it, then dark "text" right at the code's margin on the right.
+        f.Draw(BarcodeFormat.QR_CODE, "TEST-26-00125", 1600, 1200, drawn, margin: margin);
+        f.Dark(1600 + drawn / 2 + 1, 1200 - drawn / 2, 1600 + drawn / 2 + 60, 1200 - drawn / 2 + 12);
+        f.Dark(1600 + drawn / 2 + 1, 1200, 1600 + drawn / 2 + 50, 1212);
+        Assert.Equal(["TEST-26-00125"], f.Read(factor: 1));
     }
 
     [Fact]
