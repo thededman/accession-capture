@@ -11,17 +11,17 @@
     --ok: #15803d; --ok-bg: #e3f5e7; --warn: #a85a06; --warn-bg: #fdf1dc; --bad: #b51e1e; --bad-bg: #fef1f1;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--text); font: 14.5px/1.45 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; background: #fff; }
+  body { margin: 0; color: var(--text); font: 14px/1.4 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; background: #fff; }
   .page { max-width: 7.6in; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 8px; }
+  header { display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; }
   .mark { position: relative; width: 34px; height: 34px; background: var(--primary); border-radius: 6px; color: #fff;
           font-weight: 700; font-size: 14px; display: grid; place-items: center; padding-bottom: 3px; }
   .mark::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 5px; height: 3px; background: var(--green); }
   header h1 { margin: 0; font-size: 21px; font-weight: 600; }
   header p { margin: 0 0 0 auto; color: #c3cee0; font-size: 13px; }
-  h2 { font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 14px 0 6px; }
   ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  ol.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  ol.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
   .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--primary);
        color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
   ol.steps b { display: block; font-size: 16px; margin-bottom: 3px; }
@@ -32,7 +32,7 @@
   .tips li { margin: 2px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line); }
-  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   .tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 12.5px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
   .tag svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok); }
@@ -56,13 +56,14 @@
 
   <h2>Each case</h2>
   <ol class="steps">
-    <li><div class="n">1</div><b>Scan the case number</b><span>Check the file name under the box. No picture yet.</span></li>
+    <li><div class="n">1</div><b>Folder QR under the camera</b><span>The number fills in (or scan it). Check the file name.</span></li>
     <li><div class="n">2</div><b>Place the slides</b><span>Check them on the screen.</span></li>
     <li><div class="n">3</div><b>Press Take picture and save</b><span>or the <kbd>F2</kbd> key.</span></li>
     <li><div class="n">4</div><b>Look for green SAVED</b><span>One short high beep. Next case.</span></li>
   </ol>
   <ul class="tips">
     <li>Wrong case number scanned? Scan the right one (it replaces the first), or press <kbd>Esc</kbd> to clear.</li>
+    <li>The folder just saved can stay under the camera: it does not fill the box again. Two folders in view: nothing fills.</li>
     <li>Start of shift: <b>LIVE</b> on the picture, <b>Share connected</b> and <b>0 waiting</b> at the top right.</li>
   </ul>
 
@@ -80,6 +81,11 @@
             <span class="tag warn" style="margin-top:4px"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>ALREADY ON THE SHARE</span></td>
         <td>Three rising beeps</td>
         <td>Saved as <b>_2</b>; nothing was overwritten. Did you scan the same case twice? If it was a mistake, tell your supervisor.</td>
+      </tr>
+      <tr>
+        <td><span class="tag bad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>NUMBERS DON'T MATCH</span></td>
+        <td>A long low buzz</td>
+        <td>The box and the folder disagree. Fix the box or the folder, or press <kbd>Esc</kbd>. Nothing saves until they match.</td>
       </tr>
       <tr>
         <td><span class="tag bad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>NOT SAVED</span></td>
@@ -112,7 +118,7 @@
 
   <footer>
     <span>Pictures and case numbers are patient information: they go only to the case folder share. Report problems by time, not case number.</span>
-    <span style="white-space:nowrap">Version 1.0</span>
+    <span style="white-space:nowrap">Version 1.1</span>
   </footer>
 </div>
 </body>

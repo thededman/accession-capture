@@ -118,6 +118,20 @@ public static class SelfTest
                     return (bytes, $"{w} x {h}, {bytes.Length / 1024:N0} KB, encoded in {sw.ElapsedMilliseconds} ms{(blank ? " (very small: is the camera covered or dark?)" : "")}");
                 });
 
+                await Step("QR reader (codes in view are reported, none needed)", () => Task.Run(() =>
+                {
+                    var sw = Stopwatch.StartNew();
+                    var gray = cam.GrayLatest(2, out var w, out var h) ?? throw new Exception("No frame to read.");
+                    var codes = QrReader.Read(gray, w, h);
+                    var half = sw.ElapsedMilliseconds;
+                    sw.Restart();
+                    var full = cam.GrayLatest(1, out var fw, out var fh) ?? throw new Exception("No frame to read.");
+                    var codesFull = QrReader.Read(full, fw, fh);
+                    var all = codes.Concat(codesFull).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    // The codes are case numbers (patient information): report how many, not what they say.
+                    return (true, $"one read takes {half} ms at half size, {sw.ElapsedMilliseconds} ms at full size; {all.Count} QR code(s) in view");
+                }));
+
                 await Step("Camera recovers after restart", async () =>
                 {
                     await cam.StopAsync();

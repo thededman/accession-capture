@@ -27,6 +27,14 @@ public partial class MainWindow : Window
     /// <summary>After a save, the saved picture stays on screen this long (or until the next scan).</summary>
     private readonly DispatcherTimer _savedHold = new() { Interval = TimeSpan.FromSeconds(2) };
 
+    // QR codes in view (the folder's case number), read on a background thread about three times a second.
+    private readonly DispatcherTimer _qrTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private readonly CaseQrTracker _qr = new();
+    private bool _qrReading, _mismatchShown;
+    /// <summary>The box holds a finished number (Enter from the scanner, or filled from the QR code), not one still being typed.</summary>
+    private bool _caseFinished, _filling;
+    private int _qrRound;
+
     private Frame? _held;
     private Task<byte[]>? _heldJpeg;
     private WriteableBitmap? _wb;
@@ -84,6 +92,8 @@ public partial class MainWindow : Window
 
         await StartCameraAsync();
         _watchdog.Start();
+        _qrTimer.Tick += OnQrTick;
+        _qrTimer.Start();
         CaseNo.Focus();
 
         if (orphans > 0 || _spool.OrphanCount > 0)
@@ -233,6 +243,7 @@ public partial class MainWindow : Window
     private void ResetForNext(bool keepBanner)
     {
         _savedHold.Stop();
+        _mismatchShown = false;
         CaseNo.Text = "";
         GoLive();
         if (!keepBanner) SetBanner(Kind.Info, "Cleared", "Ready: scan the case number.");
@@ -282,8 +293,16 @@ public partial class MainWindow : Window
     private void CaseScanned()
     {
         if (Naming.Clean(CaseNo.Text).Length == 0) return;
-        SetBanner(Kind.Info, "Case number scanned", "Place the slides, then press Take picture and save (F2).");
+        _caseFinished = true;
         CaseNo.SelectAll(); // a new scan replaces this number instead of adding to it
+        if (App.Settings.ReadQrFromCamera && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        {
+            ShowMismatch(seen);
+            Beeper.Bad();
+            return;
+        }
+        _mismatchShown = false;
+        SetBanner(Kind.Info, "Case number scanned", "Place the slides, then press Take picture and save (F2).");
     }
 
     /// <summary>The one button (or F2): takes the picture now and saves it as case number + ending.</summary>
@@ -296,6 +315,12 @@ public partial class MainWindow : Window
             SetBanner(Kind.Warn, "Scan the case number first", "There is no case number, so there is no file name yet.");
             Beeper.Warn();
             CaseNo.Focus();
+            return;
+        }
+        if (App.Settings.ReadQrFromCamera && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        {
+            ShowMismatch(seen);
+            Beeper.Bad();
             return;
         }
         _savedHold.Stop();
@@ -326,6 +351,9 @@ public partial class MainWindow : Window
                 Beeper.Saved();
             }
             _uploader.Wake();
+
+            _qr.Saved(Naming.Clean(CaseNo.Text), DateTimeOffset.Now); // that folder may stay in view without refilling the box
+            _mismatchShown = false;
 
             // Ready for the next case; the saved picture stays up briefly so the tech sees what was saved.
             CaseNo.Text = "";
@@ -366,6 +394,104 @@ public partial class MainWindow : Window
             CaseNo.CaretIndex = typed.Length;
         }
         if (enter) CaseScanned();
+    }
+
+    // ------------------------------------------------------------------ QR code in view
+
+    private async void OnQrTick(object? sender, EventArgs e)
+    {
+        if (!App.Settings.ReadQrFromCamera)
+        {
+            QrTag.Visibility = Visibility.Collapsed;
+            return;
+        }
+        if (_qrReading || _busy || !_camera.Running) return;
+        _qrReading = true;
+        try
+        {
+            // Every other read at full size: catches a small or far code, and a second code a half-size
+            // read misses (which must stop the fill).
+            var factor = ++_qrRound % 2 == 0 ? 1 : 2;
+            var codes = await Task.Run(() =>
+            {
+                var gray = _camera.GrayLatest(factor, out var w, out var h);
+                return gray == null ? (IReadOnlyList<string>)[] : QrReader.Read(gray, w, h);
+            });
+            if (!App.Settings.ReadQrFromCamera) return;
+            _qr.Observe(codes, DateTimeOffset.Now);
+            ApplyQr();
+        }
+        catch (Exception ex)
+        {
+            App.Log.Write("QR", "", 0, "read failed: " + ex.Message); // the hand scanner still works
+        }
+        finally
+        {
+            _qrReading = false;
+        }
+    }
+
+    private void ApplyQr()
+    {
+        // The tag on the camera view says what the reader sees.
+        switch (_qr.View)
+        {
+            case QrView.One when _qr.Current != null:
+                QrTag.Visibility = Visibility.Visible;
+                QrIcon.Data = (Geometry)FindResource("IconCheck");
+                QrIcon.Stroke = new SolidColorBrush(Color.FromRgb(0x6f, 0xd3, 0x8c));
+                QrText.Text = "QR " + _qr.Current;
+                break;
+            case QrView.Several:
+                QrTag.Visibility = Visibility.Visible;
+                QrIcon.Data = (Geometry)FindResource("IconAlert");
+                QrIcon.Stroke = (Brush)FindResource("WarnFill");
+                QrText.Text = $"{_qr.Visible.Count} QR codes in view: move one away";
+                break;
+            default:
+                QrTag.Visibility = Visibility.Collapsed;
+                break;
+        }
+
+        if (_busy) return;
+
+        // Fill an empty box from the folder.
+        if (_qr.FillFor(CaseNo.Text) is { } fill)
+        {
+            _filling = true;
+            CaseNo.Text = fill;
+            _filling = false;
+            _caseFinished = true;
+            CaseNo.Focus();
+            CaseNo.SelectAll(); // a hand scan still replaces it
+            SetBanner(Kind.Info, "Case number read from the folder", "Check the slides, then press Take picture and save (F2).");
+            App.Log.Write("QR", fill, 0, "case number filled from the QR code in view");
+            _mismatchShown = false;
+            return;
+        }
+
+        // A number in the box the folder disagrees with blocks saving; say so once, clear it when fixed.
+        if (_caseFinished && _qr.MismatchWith(CaseNo.Text) is { } seen)
+        {
+            if (!_mismatchShown) { ShowMismatch(seen); Beeper.Bad(); }
+        }
+        else if (_mismatchShown)
+        {
+            _mismatchShown = false;
+            if (Naming.Clean(CaseNo.Text).Length > 0)
+                SetBanner(Kind.Info, _qr.View == QrView.None ? "Case number scanned" : "Case numbers match",
+                    "Check the slides, then press Take picture and save (F2).");
+        }
+    }
+
+    private void ShowMismatch(IReadOnlyList<string> seen)
+    {
+        _mismatchShown = true;
+        var box = Naming.Clean(CaseNo.Text);
+        var camera = string.Join(" and ", seen);
+        SetBanner(Kind.Bad, "CASE NUMBERS DON'T MATCH",
+            $"The box says {box} but the folder under the camera says {camera}. Nothing is saved until they match: fix the box or the folder, or press Esc.");
+        App.Log.Write("QR", box, 0, $"mismatch: camera sees {camera}");
     }
 
     // ------------------------------------------------------------------ results
@@ -474,6 +600,7 @@ public partial class MainWindow : Window
 
     private void Fields_Changed(object sender, TextChangedEventArgs e)
     {
+        if (!_filling) _caseFinished = false; // typing (a scan in progress): not finished until Enter
         UpdateFileName();
         // A new scan ends the look at the last saved picture.
         if (CaseNo.Text.Length > 0 && _savedHold.IsEnabled) { _savedHold.Stop(); GoLive(); }
@@ -546,6 +673,7 @@ public partial class MainWindow : Window
         e.Cancel = true; // finish shutting the camera down first
         _closingConfirmed = true;
         _watchdog.Stop();
+        _qrTimer.Stop();
         CompositionTarget.Rendering -= OnRender;
         _uploader.Dispose();
         await _camera.DisposeAsync();

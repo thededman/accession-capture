@@ -26,6 +26,8 @@
             <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
                        Text="For example _Materials, which saves S26-1234_Materials.jpg. Leave it empty to name files by the case number only."/>
 
+            <CheckBox x:Name="ReadQr" Margin="0,16,0,0" Focusable="True" Content="Fill the case number from the folder's QR code when the camera sees it"/>
+
             <TextBlock Style="{StaticResource Caption}" Text="Appearance" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="ModeSystem" GroupName="mode" Content="System"/>

@@ -68,6 +68,14 @@
                     <Image x:Name="Still" Stretch="Uniform" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock x:Name="NoCamera" Foreground="#c3cee0" FontSize="18" TextWrapping="Wrap" TextAlignment="Center"
                                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Text="Starting the camera…"/>
+                    <!-- What the camera's QR reader sees: hidden when nothing is in view. -->
+                    <Border x:Name="QrTag" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14" Padding="10,5" CornerRadius="4"
+                            Background="#cc13294b" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <Path x:Name="QrIcon" Style="{StaticResource Icon}" Data="{StaticResource IconCheck}" Stroke="#6fd38c" Width="15" Height="15" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="QrText" Foreground="White" FontSize="14" FontWeight="SemiBold" FontFamily="{StaticResource Mono}"/>
+                        </StackPanel>
+                    </Border>
                     <Border x:Name="LiveTag" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Padding="12,5" CornerRadius="4" Background="#1a9e52">
                         <TextBlock x:Name="TagText" Text="LIVE" Foreground="White" FontWeight="Bold" FontSize="15"/>
                     </Border>
@@ -81,7 +89,7 @@
             <Border Grid.Column="2" Style="{StaticResource Panel}">
                 <DockPanel Margin="20,18">
                     <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="Scan the case number, place the slides, then press Take picture and save (F2). Esc clears."/>
+                               Text="Place the folder with its QR code in view (or scan the case number), check the slides, then press Take picture and save (F2). Esc clears."/>
 
                     <StackPanel DockPanel.Dock="Top">
                         <TextBlock Style="{StaticResource Caption}" Text="Scan case number"/>

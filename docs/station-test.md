@@ -28,6 +28,13 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | 11 | Reconnect, open the app | The two rows show "From earlier", copy on their own, count goes to 0 |
 | 12 | Unplug the camera, plug it back | Black stage, red NO CAMERA tag and Camera problem banner; it never switches to another camera; live again on its own within ~10 s |
 | 13 | Scan, F2, scan, F2 as fast as possible | Both saved under their own case numbers |
+| Q1 | Lay Folder A from `docs/test-codes.pdf` under the camera, box empty | Within about a second the box says `TEST-26-00123` and a QR tag shows it; banner "Case number read from the folder" |
+| Q2 | Press F2 | Saved as `TEST-26-00123_Materials.jpg`. Leave the folder there: the box stays empty |
+| Q3 | Take Folder A away for 2 s, put it back | The box fills again |
+| Q4 | Esc; with Folder A in view, hand-scan `TEST-26-00124` | Red CASE NUMBERS DON'T MATCH naming both; F2 refuses to save; Esc clears |
+| Q5 | Folder A and Folder B in view, box empty | Nothing fills; tag "2 QR codes in view: move one away" |
+| Q6 | Only the slide-label card in view | Nothing fills, no tag |
+| Q7 | Settings: untick the QR option | No tag, no filling; hand scanning works. Tick it again |
 | 14 | Check the log | One SAVED-LOCAL and one ON-SHARE (or ON-SHARE-RENAMED) line per picture, with sizes |
 | 14a | Settings: clear the ending, save; scan `TEST-0004`, F2 | Saved as `TEST-0004.jpg`. Put `_Materials` back |
 | 15 | Delete the TEST-* files from the share | |
@@ -38,3 +45,4 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 |---|---|---|---|---|---|
 | 2026-11-25 | Parallels VM (Windows 11, NHV4-DAVE-VM), test camera through Parallels' virtual camera, real `\\nhv-fileserver\Cases` | 98216ab8e10d | 11/11 pass | 1-12, 13 (scans sent as keystrokes), 14-15 | 15 frames/s through Parallels. Found and fixed: switching to another camera when the saved one vanished; the kept ending lost on restart; the last frame left on screen as LIVE with no camera; list clipped at 1080p. Not checked: a real scanner, the beeps (not audible from the test), native USB on the lab PC. |
 | 2026-11-25 | Same VM | a6a0b2742702 (#3, one-button capture) | not rerun (camera and save code unchanged) | 2, 3, 6, 7, 8, button by click and by F2, Settings shows the ending and the save path | 2 test files verified on the share (3264 x 2448, sizes match the log) and deleted. |
+| 2026-11-27 | Same VM, **MacBook camera** (1760 x 1328; the document camera was not available), saving to a local test folder | 29c0ce21a3af (#7, QR) | not rerun | Q1, Q2, Q3, Q4, Q5 pass; Q6 by the whole-sheet run (the DataMatrix was not counted); Q7 on-state only | Found and fixed: with two codes in view the reader decoded only one in most frames, and it filled the box. Now any code read in the last 1.5 s counts as in view, and every other read is full size. A real specimen label's QR code (about 35 px on this camera) was too small to read; under the document camera it is expected to be about 80 px. Not checked: Q7 off with a code in view; the document camera; NHV3-ACCESS6. |

@@ -207,6 +207,20 @@ public sealed class CameraService : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// The newest frame as gray, shrunk by <paramref name="factor"/>, for the QR reader; null if there is
+    /// no frame newer than 1 second. Made straight from the frame, without a full copy of it.
+    /// </summary>
+    public byte[]? GrayLatest(int factor, out int width, out int height)
+    {
+        lock (_gate)
+        {
+            width = height = 0;
+            if (_latest == null || DateTimeOffset.Now - _lastFrameAt > TimeSpan.FromSeconds(1)) return null;
+            return AccessionCapture.Core.QrReader.ToGray(_latest, _width, _height, _stride, factor, out width, out height);
+        }
+    }
+
     /// <summary>Copies the newest frame into <paramref name="into"/> for the preview, if one newer than <paramref name="seen"/> exists.</summary>
     public bool TryCopyLatest(ref long seen, Action<byte[], int, int, int> into)
     {

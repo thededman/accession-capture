@@ -6,6 +6,19 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-27
+
+Tested on the document camera with 1.2.0's station test (Nov 27).
+
+### Added
+- **The camera reads the folder's QR code and fills in the case number** (#7). Put the folder under
+  the camera and the number appears; no hand scan needed (the scanner still works). If the box holds
+  a different number from the folder in view, saving is blocked with a red banner naming both. Two
+  QR codes in view fill nothing; the folder just saved does not refill the box; only QR codes are
+  read, so slide-label codes are ignored. It can be turned off in Settings. Why: David asked for it
+  to save the techs a step (Nov 26).
+- `docs/test-codes.pdf`: made-up QR codes to test this at a station.
+
 ## [1.0.1] — 2026-11-25
 
 Documentation only; the app is unchanged from 1.0.0.

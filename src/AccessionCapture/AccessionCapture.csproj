@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>AccessionCapture</AssemblyName>
     <RootNamespace>AccessionCapture</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Accession Capture</Product>
     <Company>Precipio</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>

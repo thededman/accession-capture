@@ -1,8 +1,8 @@
 # Accession Capture: guide for accessioning techs
 
 Accession Capture takes a picture of the slides under the document camera and saves it to the
-case folder share, named after the case number. You scan the case number, press one button, and
-it is saved.
+case folder share, named after the case number. Put the folder under the camera (its QR code fills
+in the case number) or scan the case number, press one button, and it is saved.
 
 A one-page version to keep at the station is in [station-card.html](station-card.html) (open it
 and print).
@@ -24,9 +24,11 @@ If any of these is wrong, see [When something is wrong](#when-something-is-wrong
 
 ## Each case
 
-1. **Scan the case number** with the handheld scanner. The number appears in the box, and the
-   file name it will be saved as appears under it (for example `S26-1234_Materials.jpg`). No
-   picture is taken yet.
+1. **Put the folder under the camera with its QR code showing.** The case number fills in by
+   itself within a second, and a **QR** tag with the number appears at the top right of the
+   picture. Or **scan the case number** with the handheld scanner, as before. The file name it will
+   be saved as appears under the box (for example `S26-1234_Materials.jpg`). No picture is taken
+   yet.
 
    ![After scanning the case number](images/2-case-scanned.jpg)
 
@@ -41,6 +43,11 @@ That is all: scan, place, press, check for green.
 
 - **Scanned the wrong case number?** Scan the right one: it replaces the first. Or press **Esc** to
   clear it.
+- **The folder you just saved can stay under the camera:** it will not fill the box again. The next
+  folder's code fills it.
+- **Two QR codes in view** (two folders): nothing fills, and the tag says to move one away.
+- The camera only reads **QR codes**. Slide labels with small square (DataMatrix) or striped codes
+  are ignored.
 - You can also place the slides first and scan second: the picture is only taken when you press the
   button.
 - The list **Saved this session** shows each file. **On share** with a check mark means it is
@@ -54,6 +61,7 @@ That is all: scan, place, press, check for green.
 | Amber **SAVED · same name again** | Three rising beeps | This case number was already saved this session. The new picture is kept as `_2` (nothing is overwritten) | Check whether you scanned the same case twice. If it was a mistake, tell your supervisor |
 | Amber **ALREADY ON THE SHARE** | Three rising beeps | A file with this name was already in the case folder, so this one was saved as `_2`, `_3`... | Same as above |
 | Amber **Scan the case number first** | Three rising beeps | You pressed the button with no case number | Scan the case number, then press again |
+| Red **CASE NUMBERS DON'T MATCH** | A long low buzz | The number in the box is not the number on the folder under the camera | Check which is right. Fix the box (scan again) or the folder, or press **Esc**. Nothing saves until they match |
 | Red **NOT SAVED** | A long low buzz | The picture was **not** saved | Read the message, then press **F2** to try again. If it keeps happening, call IT |
 | Red **NO CAMERA** / **Camera problem** | (buzz if you press the button) | The camera is unplugged or not answering | See below |
 
@@ -90,6 +98,7 @@ Windows user on this PC**.
 |---|---|
 | Camera | Which camera to use: the document camera |
 | Save to (the share) | The case folder, `\\nhv-fileserver\Cases`. **Test** checks this PC can write there |
+| Fill the case number from the folder's QR code | On: the camera reads the folder's QR code. Off: scan by hand only |
 | Ending added to every file name | Added after the case number, for example `_Materials`. Empty means the file is just the case number |
 | Appearance | System, Light or Dark |
 | Open the log folder | Every save is logged (time, file name, size, result), for checking what happened |

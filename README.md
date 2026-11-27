@@ -17,6 +17,7 @@ One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anyw
 
 | Key | What it does |
 |---|---|
+| Folder's QR code under the camera | Fills in the case number by itself (only QR codes are read; two codes in view fill nothing). A number in the box that differs from the folder blocks saving with a red banner |
 | Scan case number (Enter or Tab from the scanner) | Fills in the case number; no picture yet, so the slides can be placed. A new scan replaces it |
 | Take picture and save button, or F2 | Takes the picture and saves it in one step; the saved picture stays on screen for 2 s |
 | Esc | Clears the case number |
