@@ -1,9 +1,10 @@
 # Accession Capture
 
 A Windows 11 app for an accessioning station: slides sit under a USB document camera, the tech
-scans the case-number QR, places the slides, and presses **Take picture and save** (or F2). The
-picture is saved as `<case><ending>.jpg`, where the ending (for example `_Materials`) is set once in
-Settings.
+lays the samples or folder under the camera with the CaseVu label up (the camera reads the case
+number; the scanner still works), then taps **MATERIALS** or **DOCS**: the picture is taken and
+saved as `<case>_MATERIALS.jpg` or `<case>_DOCS.jpg` in one touch. The case number stays for the
+next picture; the next case's label replaces it. The endings are set in Settings.
 
 **For the techs:** [docs/user-guide.md](docs/user-guide.md), and a one-page card to print for the
 station: [docs/station-card.pdf](docs/station-card.pdf).
@@ -19,11 +20,11 @@ One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anyw
 |---|---|
 | Folder's QR code under the camera | Fills in the case number by itself (only QR codes are read; two codes in view fill nothing). A number in the box that differs from the folder blocks saving with a red banner |
 | Scan case number (Enter or Tab from the scanner) | Fills in the case number; no picture yet, so the slides can be placed. A new scan replaces it |
-| Take picture and save button, or F2 | Takes the picture and saves it in one step; the saved picture stays on screen for 2 s |
+| MATERIALS (F2) / DOCS (F3) buttons | Takes the picture and saves it with that ending in one step; the saved picture stays on screen for 2 s; the case number stays |
 | Esc | Clears the case number |
 
-The ending added to every file name is set in Settings ("Ending added to every file name",
-`_Materials` unless changed; leave it empty to name files by the case number only).
+The endings (one button each, in order, up to four) are set in Settings ("Endings",
+`_MATERIALS` and `_DOCS` unless changed).
 
 The app keeps to the camera chosen in Settings. If it is unplugged, the screen goes black with NO
 CAMERA and it waits for that camera: it never switches to another one (a laptop or room camera
@@ -31,7 +32,7 @@ would save pictures of the room under case numbers).
 
 ## How a picture is saved (never lost, never overwritten)
 
-1. The full-resolution frame on screen when the button (or F2) is pressed is encoded as JPEG (quality 92).
+1. The full-resolution frame on screen when a button (or its F key) is pressed is encoded as JPEG (quality 92).
 2. It is written to the **local spool** (`%LocalAppData%\AccessionCapture\spool`), flushed to disk
    and read back. Only then does the tech see the green **SAVED** banner.
 3. A background thread copies it to the share (`\\nhv-fileserver\Cases` by default) under a temp
@@ -44,13 +45,13 @@ would save pictures of the room under case numbers).
    session is warned about at once.
 
 Sounds: one short high beep = saved; three rising beeps = saved with a warning; a long low buzz =
-**NOT SAVED** (F2 tries again).
+**NOT SAVED** (tap the button again).
 
 ## Files on this PC
 
 | Where | What |
 |---|---|
-| `%LocalAppData%\AccessionCapture\settings.json` | Camera, save folder, file-name ending, appearance |
+| `%LocalAppData%\AccessionCapture\settings.json` | Camera, save folder, endings, QR reading, appearance |
 | `%LocalAppData%\AccessionCapture\spool\` | Pictures waiting for the share |
 | `%LocalAppData%\AccessionCapture\spool\orphaned\` | Leftovers from a crash mid-save, kept aside (never uploaded, never deleted) |
 | `%LocalAppData%\AccessionCapture\logs\capture-YYYY-MM-DD.log` | One tab-separated line per event: time, event, file name, size, result |
