@@ -2,15 +2,20 @@ namespace AccessionCapture.Core;
 
 public enum QrView { None, One, Several }
 
+/// <summary>Why saving is not allowed right now.</summary>
+public enum QrBlock { None, Mismatch, Several }
+
 /// <summary>
 /// Turns a stream of QR readings from the camera into decisions for the case-number box:
 /// <list type="bullet">
 /// <item>a code is trusted only after it is read the same twice in a row (no single-frame misreads);</item>
-/// <item>a short gap in readings (a hand over the code) does not drop it;</item>
-/// <item>two different codes in view fill nothing;</item>
-/// <item>after a save, that folder lying under the camera does not fill the box again until it has
-///       been out of view for a moment;</item>
-/// <item>a number in the box that is not what the camera sees is a mismatch (saving is blocked).</item>
+/// <item>a code stays "in view" for a moment after its last read, so a hand passing over it does not
+///       drop it and a second label the reader catches only now and then still counts;</item>
+/// <item>an empty box is filled from the one label in view;</item>
+/// <item>a box the camera filled (or that has been saved from) is replaced by a different label: the next
+///       case's label takes over, no Esc needed;</item>
+/// <item>a number typed or scanned by hand that differs from the label in view blocks saving;</item>
+/// <item>two different labels in view block saving, whatever the box says.</item>
 /// </list>
 /// Pure logic, no camera: the caller passes in each reading and the time.
 /// </summary>
@@ -20,16 +25,11 @@ public sealed class CaseQrTracker
 
     private string? _candidate;
     private int _candidateReads;
-    private string? _saved;
-    private DateTimeOffset _savedLastSeen = DateTimeOffset.MinValue;
-    /// <summary>Every code read recently, with when it was last read. A code the reader catches only now
-    /// and then (part of a sheet, a second folder at an angle) still counts as in view for the hold time.</summary>
+    /// <summary>Every code read recently, with when it was last read.</summary>
     private readonly Dictionary<string, DateTimeOffset> _seen = new(Cmp);
 
-    /// <summary>How long a code is kept after it stops being read (a hand passing over it).</summary>
+    /// <summary>How long a code counts as in view after its last read.</summary>
     public TimeSpan HoldAfterLost { get; init; } = TimeSpan.FromSeconds(1.5);
-    /// <summary>How long the folder just saved must be out of view before its code can fill the box again.</summary>
-    public TimeSpan SavedGone { get; init; } = TimeSpan.FromSeconds(1);
     /// <summary>Same reading this many times in a row before it is trusted.</summary>
     public int StableReads { get; init; } = 2;
 
@@ -45,31 +45,17 @@ public sealed class CaseQrTracker
         foreach (var c in distinct) _seen[c] = now;
         foreach (var old in _seen.Where(kv => now - kv.Value > HoldAfterLost).Select(kv => kv.Key).ToList()) _seen.Remove(old);
 
-        if (_saved != null && distinct.Contains(_saved, Cmp)) _savedLastSeen = now;
-        if (_saved != null && now - _savedLastSeen > SavedGone) _saved = null;
-
         Visible = _seen.Keys.Order(Cmp).ToList();
-        if (Visible.Count == 0)
+        if (Visible.Count != 1)
         {
-            View = QrView.None;
+            View = Visible.Count == 0 ? QrView.None : QrView.Several;
             Current = null;
             _candidate = null;
             _candidateReads = 0;
             return;
         }
 
-        // The folder just saved, still lying there, is not a rival to the next folder.
-        var rivals = Visible.Where(c => _saved == null || !Cmp.Equals(c, _saved)).ToList();
-        if (rivals.Count > 1)
-        {
-            View = QrView.Several;
-            Current = null;
-            _candidate = null;
-            _candidateReads = 0;
-            return;
-        }
-
-        var code = rivals.Count == 1 ? rivals[0] : Visible[0];
+        var code = Visible[0];
         if (distinct.Contains(code, Cmp))
         {
             if (_candidate != null && Cmp.Equals(_candidate, code)) _candidateReads++;
@@ -81,41 +67,32 @@ public sealed class CaseQrTracker
             View = QrView.One;
             Current = code;
         }
-        else if (View == QrView.Several || (Current != null && !Cmp.Equals(Current, code)))
+        else
         {
-            View = QrView.None; // settling on a new code: nothing to act on yet
+            View = QrView.None; // settling on a code: nothing to act on yet
             Current = null;
         }
     }
 
-    /// <summary>The case number to put in an empty box, or null to leave it alone.</summary>
-    public string? FillFor(string? boxText)
-    {
-        if (Naming.Clean(boxText).Length > 0) return null;
-        if (View != QrView.One || Current == null) return null;
-        if (_saved != null && Cmp.Equals(_saved, Current)) return null;
-        return Current;
-    }
-
     /// <summary>
-    /// The codes the camera sees when they disagree with the box, or null when there is nothing to
-    /// object to: empty box, nothing in view, the box matches a code in view, or the only code in view
-    /// is the folder just saved.
+    /// The case number to put in the box, or null to leave it alone. An empty box is filled; a box the
+    /// camera owns (filled from a label, or saved from) is replaced when a different label is in view.
+    /// A box typed or scanned by hand is never overwritten.
     /// </summary>
-    public IReadOnlyList<string>? MismatchWith(string? boxText)
+    public string? FillFor(string? boxText, bool cameraOwnsBox)
     {
+        if (View != QrView.One || Current == null) return null;
         var box = Naming.Clean(boxText);
-        if (box.Length == 0 || View == QrView.None) return null;
-        if (View == QrView.One && Current == null) return null;
-        var seen = Visible.Where(c => _saved == null || !Cmp.Equals(c, _saved)).ToList();
-        if (seen.Count == 0 || seen.Contains(box, Cmp)) return null;
-        return seen;
+        if (box.Length == 0) return Current;
+        return cameraOwnsBox && !Cmp.Equals(box, Current) ? Current : null;
     }
 
-    /// <summary>Call after a save: that case's folder may stay in view without refilling the box.</summary>
-    public void Saved(string caseNo, DateTimeOffset now)
+    /// <summary>Whether saving under the number in the box must be refused, and why.</summary>
+    public QrBlock BlockFor(string? boxText)
     {
-        _saved = Naming.Clean(caseNo);
-        _savedLastSeen = now;
+        if (Naming.Clean(boxText).Length == 0) return QrBlock.None;
+        if (View == QrView.Several) return QrBlock.Several; // which case is this? not ours to guess
+        if (View == QrView.One && Current != null && !Cmp.Equals(Naming.Clean(boxText), Current)) return QrBlock.Mismatch;
+        return QrBlock.None;
     }
 }

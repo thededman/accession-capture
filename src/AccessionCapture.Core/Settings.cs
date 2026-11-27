@@ -11,8 +11,23 @@ public sealed class AppSettings
     public string? CameraId { get; set; }
     /// <summary>The camera's display name, used to find it again if its id changes (moved to another USB port).</summary>
     public string? CameraName { get; set; }
-    /// <summary>Added after the case number in every file name, for example "_Materials". May be empty.</summary>
-    public string FileEnding { get; set; } = "_Materials";
+    /// <summary>One button per ending, in order (F2, F3, ...): a tap takes the picture and saves &lt;case&gt;&lt;ending&gt;.jpg.</summary>
+    public List<string> Endings { get; set; } = [.. DefaultEndings];
+
+    public static readonly IReadOnlyList<string> DefaultEndings = ["_MATERIALS", "_DOCS"];
+    public const int MaxEndings = 4;
+
+    /// <summary>Endings fit for file names: cleaned, no blanks or repeats, at most four; the defaults if none are left.</summary>
+    public static IReadOnlyList<string> CleanEndings(IEnumerable<string>? endings)
+    {
+        var list = (endings ?? [])
+            .Select(Naming.Clean)
+            .Where(e => e.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(MaxEndings)
+            .ToList();
+        return list.Count > 0 ? list : DefaultEndings;
+    }
     /// <summary>Fill the case number from a QR code the camera sees (the folder's code).</summary>
     public bool ReadQrFromCamera { get; set; } = true;
     /// <summary>"system", "light" or "dark".</summary>

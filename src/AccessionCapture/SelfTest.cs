@@ -122,14 +122,17 @@ public static class SelfTest
                 {
                     var sw = Stopwatch.StartNew();
                     var gray = cam.GrayLatest(2, out var w, out var h) ?? throw new Exception("No frame to read.");
-                    var codes = QrReader.Read(gray, w, h);
-                    var half = sw.ElapsedMilliseconds;
+                    var half = QrReader.ReadWithSize(gray, w, h);
+                    var halfMs = sw.ElapsedMilliseconds;
                     sw.Restart();
                     var full = cam.GrayLatest(1, out var fw, out var fh) ?? throw new Exception("No frame to read.");
-                    var codesFull = QrReader.Read(full, fw, fh);
-                    var all = codes.Concat(codesFull).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                    // The codes are case numbers (patient information): report how many, not what they say.
-                    return (true, $"one read takes {half} ms at half size, {sw.ElapsedMilliseconds} ms at full size; {all.Count} QR code(s) in view");
+                    var codes = QrReader.ReadWithSize(full, fw, fh);
+                    var fullMs = sw.ElapsedMilliseconds;
+                    // The codes are case numbers (patient information): report how many and how big, never what they say.
+                    var count = codes.Concat(half).Select(c => c.Text).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                    var size = codes.Count == 0 ? "" :
+                        $"; smallest about {codes.Min(c => c.WidthPx)} px wide ({(codes.Min(c => c.WidthPx) >= 80 ? "comfortable" : codes.Min(c => c.WidthPx) >= 55 ? "readable, little margin" : "too small for reliable reading: lower or zoom the camera")})";
+                    return (true, $"one read takes {halfMs} ms at half size, {fullMs} ms at full size; {count} QR code(s) in view{size}");
                 }));
 
                 await Step("Camera recovers after restart", async () =>

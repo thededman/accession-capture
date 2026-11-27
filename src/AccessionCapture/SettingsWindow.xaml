@@ -21,12 +21,13 @@
             <TextBlock x:Name="ShareNote" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
                        Text="Pictures are saved on this PC first, then copied here and checked. Nothing goes anywhere else."/>
 
-            <TextBlock Style="{StaticResource Caption}" Text="Ending added to every file name" Margin="0,16,0,5"/>
-            <TextBox x:Name="FileEnding" Style="{StaticResource FieldBox}" FontFamily="{StaticResource Mono}"/>
+            <TextBlock Style="{StaticResource Caption}" Text="Endings: one button each, in order (F2, F3, ...)" Margin="0,16,0,5"/>
+            <TextBox x:Name="Endings" Style="{StaticResource FieldBox}" FontFamily="{StaticResource Mono}" AcceptsReturn="True"
+                     Height="104" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
             <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
-                       Text="For example _Materials, which saves S26-1234_Materials.jpg. Leave it empty to name files by the case number only."/>
+                       Text="One per line, up to four, for example _MATERIALS and _DOCS: a tap saves S26-1234_MATERIALS.jpg. Left empty, the two defaults come back."/>
 
-            <CheckBox x:Name="ReadQr" Margin="0,16,0,0" Focusable="True" Content="Fill the case number from the folder's QR code when the camera sees it"/>
+            <CheckBox x:Name="ReadQr" Margin="0,16,0,0" Focusable="True" MinHeight="36" Content="Fill the case number from the folder's QR code when the camera sees it"/>
 
             <TextBlock Style="{StaticResource Caption}" Text="Appearance" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">

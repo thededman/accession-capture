@@ -33,16 +33,16 @@ public class SettingsTests
         var f = sb.Paths.SettingsFile;
         Assert.Equal(AppSettings.DefaultSharePath, SettingsStore.Load(f).SharePath);
 
-        Assert.Equal("_Materials", SettingsStore.Load(f).FileEnding); // the default ending
+        Assert.Equal(["_MATERIALS", "_DOCS"], SettingsStore.Load(f).Endings); // the default endings
 
-        SettingsStore.Save(f, new AppSettings { SharePath = @"\\x\y", CameraName = "Doc cam", FileEnding = "" });
+        SettingsStore.Save(f, new AppSettings { SharePath = @"\\x\y", CameraName = "Doc cam", Endings = ["_SLIDES"] });
         var s = SettingsStore.Load(f);
         Assert.Equal(@"\\x\y", s.SharePath);
-        Assert.Equal("", s.FileEnding);
+        Assert.Equal(["_SLIDES"], s.Endings);
 
-        // A settings file from 1.0 builds (KeepEnding/KeptEnding, no FileEnding) still loads, with the default ending.
-        File.WriteAllText(f, """{ "SharePath": "\\\\x\\y", "KeepEnding": true, "KeptEnding": "_Materials" }""");
-        Assert.Equal("_Materials", SettingsStore.Load(f).FileEnding);
+        // Settings files from earlier builds (FileEnding, or KeepEnding/KeptEnding) load with the default endings.
+        File.WriteAllText(f, """{ "SharePath": "\\\\x\\y", "FileEnding": "_Materials", "KeepEnding": true }""");
+        Assert.Equal(["_MATERIALS", "_DOCS"], SettingsStore.Load(f).Endings);
 
         File.WriteAllText(f, "{ not json");
         Assert.Equal(AppSettings.DefaultSharePath, SettingsStore.Load(f).SharePath);

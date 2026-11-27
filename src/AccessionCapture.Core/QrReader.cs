@@ -41,7 +41,16 @@ public static class QrReader
     }
 
     /// <summary>The text of every QR code found, cleaned for use as a file name, without duplicates.</summary>
-    public static IReadOnlyList<string> Read(byte[] gray, int width, int height)
+    public static IReadOnlyList<string> Read(byte[] gray, int width, int height) =>
+        ReadWithSize(gray, width, height).Select(c => c.Text).ToList();
+
+    /// <summary>
+    /// Every QR code found, with its width in pixels of the image read (multiply by the shrink factor for
+    /// camera pixels). The width is estimated from the three corner squares, whose centres sit 3.5 modules
+    /// in from the edges: about two thirds of the code's width for the short codes on case labels
+    /// (21 to 25 modules across).
+    /// </summary>
+    public static IReadOnlyList<QrCode> ReadWithSize(byte[] gray, int width, int height)
     {
         var reader = new BarcodeReaderGeneric
         {
@@ -56,9 +65,22 @@ public static class QrReader
         var results = reader.DecodeMultiple(source);
         if (results == null) return [];
         return results
-            .Select(r => Naming.Clean(r.Text))
-            .Where(t => t.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(r => new QrCode(Naming.Clean(r.Text), Width(r)))
+            .Where(c => c.Text.Length > 0)
+            .DistinctBy(c => c.Text, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    private static int Width(Result r)
+    {
+        var p = r.ResultPoints;
+        if (p == null || p.Length < 3) return 0;
+        // Points 0 and 2 are the bottom-left and top-right corner squares; 1 is top-left.
+        double Dist(ResultPoint a, ResultPoint b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
+        var side = (Dist(p[0], p[1]) + Dist(p[1], p[2])) / 2; // centre to centre, about (modules - 7)
+        return (int)Math.Round(side * 1.45);
+    }
 }
+
+/// <summary>A QR code found in a frame: its text (cleaned for a file name) and about how wide it is in pixels.</summary>
+public sealed record QrCode(string Text, int WidthPx);
