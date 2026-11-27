@@ -6,6 +6,10 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-27
+
+Tested on the document camera (station test T1–T5, Nov 27): a real 0.87 in CaseVu label reads.
+
 ### Changed
 - **Two touches per case** (#9). The scan-ending step and the single "Take picture and save"
   button are replaced by one big button per ending, **MATERIALS** (F2) and **DOCS** (F3): a tap takes
@@ -17,6 +21,12 @@ All notable changes to Accession Capture. Format follows
 ### Added
 - The self-test reports how wide the smallest QR code in view is, and whether that is comfortable
   for reading; the test sheet has a real-size 0.87 in label (#9).
+
+## [1.1.0] — 2026-11-27
+
+Tested on the document camera with 1.2.0's station test (Nov 27).
+
+### Added
 - **The camera reads the folder's QR code and fills in the case number** (#7). Put the folder under
   the camera and the number appears; no hand scan needed (the scanner still works). If the box holds
   a different number from the folder in view, saving is blocked with a red banner naming both. Two
