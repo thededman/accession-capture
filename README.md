@@ -1,10 +1,10 @@
 # Accession Capture
 
 A Windows 11 app for an accessioning station: slides sit under a USB document camera, the tech
-lays the samples or folder under the camera with the CaseVu label up (the camera reads the case
-number; the scanner still works), then taps **MATERIALS** or **DOCS**: the picture is taken and
+scans the CaseVu label with the scanner, lays the samples or folder under the camera, then taps **MATERIALS** or **DOCS**: the picture is taken and
 saved as `<case>_MATERIALS.jpg` or `<case>_DOCS.jpg` in one touch. The case number stays for the
-next picture; the next case's label replaces it. The endings are set in Settings.
+next picture; the next case's scan replaces it. Reading the label with the camera is an option in
+Settings, off by default: from about 20 in above the table the 0.87 in labels read poorly. The endings are set in Settings.
 
 **For the techs:** [docs/user-guide.md](docs/user-guide.md), and a one-page card to print for the
 station: [docs/station-card.pdf](docs/station-card.pdf).
@@ -18,8 +18,8 @@ One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anyw
 
 | Key | What it does |
 |---|---|
-| Folder's QR code under the camera | Fills in the case number by itself (only QR codes are read; two codes in view fill nothing). A number in the box that differs from the folder blocks saving with a red banner |
-| Scan case number (Enter or Tab from the scanner) | Fills in the case number; no picture yet, so the slides can be placed. A new scan replaces it |
+| Scan case number (Enter or Tab from the scanner) | Fills in the case number; no picture yet, so the slides can be placed. A new scan replaces it; the same number again (a desk scanner reading a label still in view) changes nothing |
+| Folder's QR code under the camera (only with "Fill the case number from the folder's QR code" on in Settings) | Fills in the case number by itself (only QR codes are read; two codes in view fill nothing). A number in the box that differs from the folder blocks saving with a red banner |
 | MATERIALS (F2) / DOCS (F3) buttons | Takes the picture and saves it with that ending in one step; the saved picture stays on screen for 2 s; the case number stays |
 | Esc | Clears the case number |
 

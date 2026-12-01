@@ -1,9 +1,9 @@
 # Accession Capture: guide for accessioning techs
 
 Accession Capture takes a picture of the slides under the document camera and saves it to the
-case folder share, named after the case number. Lay the samples or folder under the camera with the
-label showing: the camera reads the case number. Then tap **MATERIALS** or **DOCS**: the picture is
-taken and saved in one touch. Upload in CaseVu as before.
+case folder share, named after the case number. Scan the case's label with the scanner, lay the
+samples or folder under the camera, then tap **MATERIALS** or **DOCS**: the picture is taken and
+saved in one touch. Upload in CaseVu as before.
 
 A one-page version to keep at the station is in [station-card.html](station-card.html) (open it
 and print).
@@ -25,36 +25,29 @@ If any of these is wrong, see [When something is wrong](#when-something-is-wrong
 
 ## Each case
 
-1. **Lay the samples (or the folder) under the camera with a label facing up.** The case number
-   fills in by itself within a second, and a **QR** tag with the number appears at the top right of
-   the picture. Or **scan the label** with the handheld scanner, as before. Under the box, **Saves
-   as** shows both file names (for example `S26-1234_MATERIALS.jpg` and `S26-1234_DOCS.jpg`). No
-   picture is taken yet.
+1. **Scan the case's label** (on the samples or the folder) with the scanner. The case number
+   appears in the box. Under the box, **Saves as** shows both file names (for example
+   `S26-1234_MATERIALS.jpg` and `S26-1234_DOCS.jpg`). No picture is taken yet.
 
    ![The case number is in, ready to tap](images/2-case-scanned.jpg)
 
-2. **Check the picture on the screen,** then **tap MATERIALS** (or press **F2**). The picture is
-   taken at that moment and saved as `<case>_MATERIALS.jpg`.
+2. **Lay the samples under the camera, check the picture on the screen,** then **tap MATERIALS**
+   (or press **F2**). The picture is taken at that moment and saved as `<case>_MATERIALS.jpg`.
 3. **For the paperwork,** put it under the camera and **tap DOCS** (or **F3**). The case number is
    still there: no scanning again.
 4. **Look for the green SAVED banner** and listen for one short high beep after each tap.
 
    ![Both saved for one case](images/3-saved.jpg)
 
-5. **Next case:** put its samples or folder (with its label) under the camera. Its number
-   **replaces** the old one by itself. Then upload the pictures in CaseVu as before.
+5. **Next case:** scan its label. Its number **replaces** the old one. Then upload the pictures in
+   CaseVu as before.
 
-That is all: label under the camera, tap, tap, check for green.
+That is all: scan, tap, tap, check for green.
 
 - **Scanned the wrong case number?** Scan the right one: it replaces the first. Or press **Esc** to
   clear it.
-- **Two different labels in view** (two cases on the desk): nothing fills, the tag says to move one
-  away, and the buttons refuse to save until only one case is in view. This stops one case's
-  samples being saved under another's number.
-- **A number scanned or typed by hand** is never changed by the camera. If a different label is in
-  view, the red **CASE NUMBERS DON'T MATCH** banner appears and nothing saves until they agree.
-- The camera only reads **QR codes**. Slide labels with small square (DataMatrix) or striped codes
-  are ignored.
+- **A desk scanner that reads all the time** may read the same label again while it is still in
+  view. That changes nothing: the number stays and the **SAVED** banner stays up.
 - You can also place the slides first and scan second: the picture is only taken when you press the
   button.
 - The list **Saved this session** shows each file. **On share** with a check mark means it is
@@ -68,8 +61,8 @@ That is all: label under the camera, tap, tap, check for green.
 | Amber **SAVED · same name again** | Three rising beeps | This case number was already saved this session. The new picture is kept as `_2` (nothing is overwritten) | Check whether you scanned the same case twice. If it was a mistake, tell your supervisor |
 | Amber **ALREADY ON THE SHARE** | Three rising beeps | A file with this name was already in the case folder, so this one was saved as `_2`, `_3`... | Same as above |
 | Amber **Scan the case number first** | Three rising beeps | You pressed the button with no case number | Scan the case number, then press again |
-| Red **CASE NUMBERS DON'T MATCH** | A long low buzz | The number in the box is not the number on the folder under the camera | Check which is right. Fix the box (scan again) or the folder, or press **Esc**. Nothing saves until they match |
-| Amber **MORE THAN ONE LABEL IN VIEW** | (buzz if you tap) | Two different cases' labels are under the camera | Move the other case's things away. Nothing saves until one label is in view |
+| Red **CASE NUMBERS DON'T MATCH** (only with the camera's QR reading on) | A long low buzz | The number in the box is not the number on the folder under the camera | Check which is right. Fix the box (scan again) or the folder, or press **Esc**. Nothing saves until they match |
+| Amber **MORE THAN ONE LABEL IN VIEW** (only with the camera's QR reading on) | (buzz if you tap) | Two different cases' labels are under the camera | Move the other case's things away. Nothing saves until one label is in view |
 | Red **NOT SAVED** | A long low buzz | The picture was **not** saved | Read the message, then tap the button again. If it keeps happening, call IT |
 | Red **NO CAMERA** / **Camera problem** | (buzz if you press the button) | The camera is unplugged or not answering | See below |
 
@@ -104,10 +97,15 @@ Windows user on this PC**.
 |---|---|
 | Camera | Which camera to use: the document camera |
 | Save to (the share) | The case folder, `\\nhv-fileserver\Cases`. **Test** checks this PC can write there |
-| Fill the case number from the folder's QR code | On: the camera reads the folder's QR code. Off: scan by hand only |
+| Fill the case number from the folder's QR code | **Off** (the default): the scanner fills the case number. On: the camera also reads a QR label in view and fills it in, and two labels in view, or a label that differs from the number in the box, block saving. Leave it off until the labels are big enough for the camera to read from its height (about 20 in above the table) |
 | Endings | One button each, in order (F2, F3, ...): `_MATERIALS` and `_DOCS`. Up to four. Left empty, those two come back |
 | Appearance | System, Light or Dark |
 | Open the log folder | Every save is logged (time, file name, size, result), for checking what happened |
+
+**The scanner** works as a keyboard: it must send **Enter** after each code (most do out of the
+box). A desk scanner that reads all the time should have a same-code delay of about 3 seconds or
+more, so a label left in view isn't read over and over. Settings are kept per Windows account: set
+them once for each account that runs the app.
 
 Saved pictures are never deleted or renamed by the app. To remove or rename a wrong picture in the
 case folder, ask a supervisor.

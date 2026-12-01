@@ -88,11 +88,10 @@
             <!-- Scan panel -->
             <Border Grid.Column="2" Style="{StaticResource Panel}">
                 <DockPanel Margin="20,18">
-                    <TextBlock DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"
-                               Text="Lay the samples or folder under the camera, label up (or scan the label). Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."/>
+                    <TextBlock x:Name="HowTo" DockPanel.Dock="Bottom" Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,12,0,0"/>
 
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource Caption}" Text="Case number (read from the label, or scan it)"/>
+                        <TextBlock x:Name="CaseCaption" Style="{StaticResource Caption}"/>
                         <TextBox x:Name="CaseNo" Style="{StaticResource ScanBox}" FontSize="32" Padding="12,10" PreviewKeyDown="CaseNo_KeyDown" TextChanged="Fields_Changed"
                                  AutomationProperties.Name="Case number"/>
 

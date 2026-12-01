@@ -6,6 +6,20 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-01
+
+### Changed
+- **The scan gun comes first** (#11). Reading the label with the camera is now **off by default**:
+  from about 20 in above the table the camera reads the 0.87 in CaseVu labels poorly. Scan the
+  label, lay the samples under the camera, tap **MATERIALS** or **DOCS**, as before. The camera
+  reading stays in Settings ("Fill the case number from the folder's QR code") for when larger
+  labels arrive. A station that already has settings keeps its choice, so untick it there in
+  Settings (once per Windows account). Why: David, Dec 1: "For now can we just use the scan gun."
+
+### Fixed
+- A desk scanner that reads all the time, reading the same label again, no longer replaces the
+  green **SAVED** banner with "Case number scanned"; the same number again changes nothing (#11).
+
 ## [1.2.0] — 2026-11-27
 
 Tested on the document camera (station test T1–T5, Nov 27): a real 0.87 in CaseVu label reads.

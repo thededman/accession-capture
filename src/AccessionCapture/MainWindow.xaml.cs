@@ -35,6 +35,8 @@ public partial class MainWindow : Window
     private bool _caseFinished, _filling;
     /// <summary>The number in the box came from a label (or has been saved from): the next case's label may replace it.</summary>
     private bool _caseFromCamera;
+    /// <summary>The last finished case number (cleaned): a desk scanner reading the same label again changes nothing.</summary>
+    private string _finishedCase = "";
     private int _qrRound;
 
     private Frame? _held;
@@ -71,6 +73,7 @@ public partial class MainWindow : Window
     {
         UpdateModeMenu();
         BuildEndingButtons();
+        UpdateHints();
         UpdateFileName();
         _savedHold.Tick += (_, _) => { _savedHold.Stop(); if (!_busy) GoLive(); };
 
@@ -249,6 +252,7 @@ public partial class MainWindow : Window
         _mismatchShown = false;
         CaseNo.Text = "";
         _caseFromCamera = false;
+        _finishedCase = "";
         GoLive();
         if (!keepBanner) SetBanner(Kind.Info, "Cleared", "Ready: scan the case number.");
         CaseNo.Focus();
@@ -317,14 +321,20 @@ public partial class MainWindow : Window
     /// <summary>The scanner's Enter after a case number: nothing is taken yet, so the slides can be placed first.</summary>
     private void CaseScanned()
     {
-        if (Naming.Clean(CaseNo.Text).Length == 0) return;
+        var scanned = Naming.Clean(CaseNo.Text);
+        if (scanned.Length == 0) return;
+        var again = string.Equals(scanned, _finishedCase, StringComparison.OrdinalIgnoreCase);
         _caseFinished = true;
+        _finishedCase = scanned;
         CaseNo.SelectAll(); // a new scan replaces this number instead of adding to it
         if (App.Settings.ReadQrFromCamera && _qr.BlockFor(CaseNo.Text) is var block and not QrBlock.None)
         {
             ShowBlock(block, beep: true);
             return;
         }
+        // A desk scanner that reads all the time sends the same label again while it is in view:
+        // keep the banner (SAVED, or what it said), so the tech still sees the result of the last tap.
+        if (again) return;
         _mismatchShown = false;
         SetBanner(Kind.Info, "Case number scanned", $"Place the slides, then tap {ButtonsHint()}.");
     }
@@ -380,6 +390,7 @@ public partial class MainWindow : Window
             // case's label replaces it. The saved picture stays up briefly so the tech sees what was saved.
             _caseFromCamera = true;
             _caseFinished = true;
+            _finishedCase = Naming.Clean(CaseNo.Text);
             CaseNo.SelectAll(); // a hand scan replaces it
             TagText.Text = "SAVED";
             TagText.Foreground = Brushes.White;
@@ -488,6 +499,7 @@ public partial class MainWindow : Window
             _filling = false;
             _caseFinished = true;
             _caseFromCamera = true;
+            _finishedCase = Naming.Clean(fill);
             CaseNo.Focus();
             CaseNo.SelectAll(); // a hand scan still replaces it
             SetBanner(Kind.Info, replaced ? "Next case read from the label" : "Case number read from the label",
@@ -629,6 +641,16 @@ public partial class MainWindow : Window
     // ------------------------------------------------------------------ buttons and settings
 
     /// <summary>One big button per ending, in order, with its F key.</summary>
+    /// <summary>The panel's hints follow the QR setting: scan first when the camera doesn't read labels.</summary>
+    private void UpdateHints()
+    {
+        var qr = App.Settings.ReadQrFromCamera;
+        CaseCaption.Text = qr ? "Case number (read from the label, or scan it)" : "Case number (scan the label)";
+        HowTo.Text = qr
+            ? "Lay the samples or folder under the camera, label up (or scan the label). Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."
+            : "Scan the label, then lay the samples or folder under the camera. Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's scan replaces it. Esc clears.";
+    }
+
     private void BuildEndingButtons()
     {
         EndingButtons.Children.Clear();
@@ -695,6 +717,7 @@ public partial class MainWindow : Window
         UpdateModeMenu();
         RefreshTheme();
         BuildEndingButtons();
+        UpdateHints();
         UpdateFileName();
         if (App.Settings.SharePath != oldShare)
         {
