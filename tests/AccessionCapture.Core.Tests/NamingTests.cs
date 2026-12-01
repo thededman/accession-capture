@@ -34,11 +34,16 @@ public class SettingsTests
         Assert.Equal(AppSettings.DefaultSharePath, SettingsStore.Load(f).SharePath);
 
         Assert.Equal(["_MATERIALS", "_DOCS"], SettingsStore.Load(f).Endings); // the default endings
+        Assert.False(SettingsStore.Load(f).ReadQrFromCamera); // the scan gun first; the camera reading is opt-in
 
         SettingsStore.Save(f, new AppSettings { SharePath = @"\\x\y", CameraName = "Doc cam", Endings = ["_SLIDES"] });
         var s = SettingsStore.Load(f);
         Assert.Equal(@"\\x\y", s.SharePath);
         Assert.Equal(["_SLIDES"], s.Endings);
+
+        // A station that turned the camera reading on keeps it on.
+        File.WriteAllText(f, """{ "ReadQrFromCamera": true }""");
+        Assert.True(SettingsStore.Load(f).ReadQrFromCamera);
 
         // Settings files from earlier builds (FileEnding, or KeepEnding/KeptEnding) load with the default endings.
         File.WriteAllText(f, """{ "SharePath": "\\\\x\\y", "FileEnding": "_Materials", "KeepEnding": true }""");

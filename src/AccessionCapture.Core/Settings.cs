@@ -28,8 +28,9 @@ public sealed class AppSettings
             .ToList();
         return list.Count > 0 ? list : DefaultEndings;
     }
-    /// <summary>Fill the case number from a QR code the camera sees (the folder's code).</summary>
-    public bool ReadQrFromCamera { get; set; } = true;
+    /// <summary>Fill the case number from a QR code the camera sees (the folder's code). Off by default:
+    /// with the camera about 20 in above the table the 0.87 in labels read poorly, so the scan gun comes first.</summary>
+    public bool ReadQrFromCamera { get; set; }
     /// <summary>"system", "light" or "dark".</summary>
     public string Appearance { get; set; } = "system";
 }

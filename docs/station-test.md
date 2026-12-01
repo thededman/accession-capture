@@ -28,6 +28,10 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | 11 | Reconnect, open the app | The two rows show "From earlier", copy on their own, count goes to 0 |
 | 12 | Unplug the camera, plug it back | Black stage, red NO CAMERA tag and Camera problem banner; it never switches to another camera; live again on its own within ~10 s |
 | 13 | Scan, F2, scan, F2 as fast as possible | Both saved under their own case numbers |
+| S1 | QR reading off (the default). Scan `TEST-26-00125` with the scanner; tap MATERIALS, then DOCS | `TEST-26-00125_MATERIALS.jpg` and `TEST-26-00125_DOCS.jpg`, no rescan; the number stays |
+| S2 | Right after S1, scan `TEST-26-00125` again (a desk scanner re-reading the label) | The number stays and the green SAVED banner stays up |
+| S3 | Scan `TEST-26-00123` | The box shows only `TEST-26-00123`; banner "Case number scanned" |
+| Q0 | Settings: tick "Fill the case number from the folder's QR code" for Q1 to T5, untick it after | |
 | Q1 | Lay Folder A from `docs/test-codes.pdf` under the camera, box empty | Within about a second the box says `TEST-26-00123` and a QR tag shows it; banner "Case number read from the folder" |
 | Q2 | Press F2 | Saved as `TEST-26-00123_Materials.jpg`. Leave the folder there: the box stays empty |
 | Q3 | Take Folder A away for 2 s, put it back | The box fills again |
