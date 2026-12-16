@@ -13,9 +13,10 @@ public static class Beeper
     private static readonly byte[] WarnWav = Tones((660, 140, 70), (880, 140, 70), (1100, 220, 0));
     private static readonly byte[] BadWav = Tones((220, 260, 60), (220, 700, 0));
 
-    public static void Saved() => Play(SavedWav);
-    public static void Warn() => Play(WarnWav);
-    public static void Bad() => Play(BadWav);
+    // The Zebra desk scanner (when set up, #14) beeps and lights for the same three outcomes.
+    public static void Saved() { Play(SavedWav); Zebra.ZebraLink.Instance.Signal(Core.ZebraSignal.Saved); }
+    public static void Warn() { Play(WarnWav); Zebra.ZebraLink.Instance.Signal(Core.ZebraSignal.Warn); }
+    public static void Bad() { Play(BadWav); Zebra.ZebraLink.Instance.Signal(Core.ZebraSignal.Bad); }
 
     private static void Play(byte[] wav)
     {

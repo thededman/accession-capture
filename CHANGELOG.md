@@ -6,6 +6,19 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-15
+
+### Added
+- **The Zebra DS9308 desk scanner can beep and light on save** (#14). Optional, off by default
+  (Settings → Zebra desk scanner, with a **Test beep** button). With Zebra's Scanner SDK on the
+  station and the scanner in USB SNAPI mode, the scanner beeps twice and lights green on SAVED, beeps
+  three times and lights amber on a warning, and gives a long low beep and red on NOT SAVED, along
+  with the PC's beeps. Without the SDK or scanner the app works as before. The self-test reports
+  it. Set-up for IT, including the plain keyboard set-up that needs nothing installed:
+  `docs/zebra-ds9308.md`. The beep codes can be changed in settings.json without a new build. Not yet
+  tried on a real DS9308. Why: David, Dec 15: "We are planning to use a Zebra desktop scanner…
+  We may need some tie-in with this application."
+
 ## [1.3.0] — 2026-12-15
 
 ### Changed

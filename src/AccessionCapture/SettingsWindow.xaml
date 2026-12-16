@@ -29,6 +29,14 @@
 
             <CheckBox x:Name="ReadQr" Margin="0,16,0,0" Focusable="True" MinHeight="36" Content="Fill the case number from the folder's QR code when the camera sees it"/>
 
+            <TextBlock Style="{StaticResource Caption}" Text="Zebra desk scanner" Margin="0,16,0,5"/>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Test beep" Margin="8,0,0,0" MinHeight="36" Padding="14,4" Click="ZebraTest_Click"/>
+                <CheckBox x:Name="ZebraOn" Focusable="True" MinHeight="36" Content="Beep and light the scanner on SAVED, warnings and NOT SAVED"/>
+            </DockPanel>
+            <TextBlock x:Name="ZebraNote" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="Needs the Zebra Scanner SDK on this PC and the scanner in USB SNAPI mode. Scanning works without it."/>
+
             <TextBlock Style="{StaticResource Caption}" Text="Appearance" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">
                 <RadioButton x:Name="ModeSystem" GroupName="mode" Content="System"/>

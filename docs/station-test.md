@@ -28,6 +28,10 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | 11 | Reconnect, open the app | The two rows show "From earlier", copy on their own, count goes to 0 |
 | 12 | Unplug the camera, plug it back | Black stage, red NO CAMERA tag and Camera problem banner; it never switches to another camera; live again on its own within ~10 s |
 | 13 | Scan, F2, scan, F2 as fast as possible | Both saved under their own case numbers |
+| Z1 | Zebra set-up B ([zebra-ds9308.md](zebra-ds9308.md)); Settings → Test beep | Note says Connected: DS9308…; the scanner beeps twice and lights green |
+| Z2 | Hold `TEST-26-00125` under the DS9308 | The number appears in the box (keyboard emulation) |
+| Z3 | Tap MATERIALS; then MATERIALS again; then unplug the network or block the share and save `TEST-26-00124` | Scanner: two beeps + green; then three beeps + amber (same name again); the PC still says SAVED while the share is down (no scanner red: nothing failed) |
+| Z4 | Unplug the DS9308, tap MATERIALS on a test number | Saves as normal with the PC's beep; the log has a ZEBRA line; plug it back in and Test beep connects again |
 | S0 | Open the app (first run of 1.3.0 on a station that had 1.2.x) | One button, MATERIALS (F2); no DOCS. Settings → Endings shows `_MATERIALS` |
 | S1 | QR reading off (the default). Scan `TEST-26-00125` with the scanner; tap MATERIALS | `TEST-26-00125_MATERIALS.jpg`; the number stays |
 | S1b | Tap MATERIALS again | Amber "same name again", saved as `TEST-26-00125_MATERIALS_2.jpg` |

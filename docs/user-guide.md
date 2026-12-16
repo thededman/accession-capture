@@ -101,6 +101,7 @@ Windows user on this PC**.
 | Save to (the share) | The case folder, `\\nhv-fileserver\Cases`. **Test** checks this PC can write there |
 | Fill the case number from the folder's QR code | **Off** (the default): the scanner fills the case number. On: the camera also reads a QR label in view and fills it in, and two labels in view, or a label that differs from the number in the box, block saving. Leave it off until the labels are big enough for the camera to read from its height (about 20 in above the table) |
 | Endings | One button each, in order (F2, F3, ...): `_MATERIALS` only. Up to four. Left empty, `_MATERIALS` comes back |
+| Zebra desk scanner | Off unless IT set it up: the Zebra scanner also beeps and lights green (SAVED), amber (warning) or red (NOT SAVED). **Test beep** checks it. Set-up: [zebra-ds9308.md](zebra-ds9308.md) |
 | Appearance | System, Light or Dark |
 | Open the log folder | Every save is logged (time, file name, size, result), for checking what happened |
 

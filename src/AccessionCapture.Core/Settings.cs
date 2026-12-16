@@ -36,6 +36,12 @@ public sealed class AppSettings
     public bool ReadQrFromCamera { get; set; }
     /// <summary>"system", "light" or "dark".</summary>
     public string Appearance { get; set; } = "system";
+    /// <summary>Beep and light the Zebra desk scanner on SAVED, warnings and NOT SAVED (#14). Needs the Zebra
+    /// Scanner SDK on the PC and the scanner in USB SNAPI mode; without them the app works as before.</summary>
+    public bool ZebraFeedback { get; set; }
+    /// <summary>While ZebraFeedback is on, have the SDK type each scan as keystrokes (SNAPI mode sends none itself).</summary>
+    public bool ZebraKeyboardEmulator { get; set; } = true;
+    public ZebraCodes ZebraCodes { get; set; } = new();
     /// <summary>Which defaults this file has been brought up to (0: before 1.3.0).</summary>
     public int SettingsVersion { get; set; }
     public const int CurrentVersion = 2;

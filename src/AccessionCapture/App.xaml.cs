@@ -49,6 +49,7 @@ public partial class App : Application
         MainWindow = w;
         w.Closed += (_, _) => Shutdown(0);
         w.Show();
+        if (Settings.ZebraFeedback) Zebra.ZebraLink.Instance.Apply();
     }
 
     private void OnUiError(object sender, DispatcherUnhandledExceptionEventArgs e)
@@ -61,6 +62,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (Settings?.ZebraFeedback == true) Zebra.ZebraLink.Instance.Dispose();
         _single?.Dispose();
         base.OnExit(e);
     }
