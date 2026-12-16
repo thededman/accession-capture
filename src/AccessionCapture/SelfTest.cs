@@ -225,6 +225,17 @@ public static class SelfTest
             try { Directory.Delete(root, true); } catch { /* local test spool */ }
         }
 
+        // ---------------------------------------------------------------- Zebra desk scanner (optional, #14)
+        await Step("Zebra scanner beeps on save (optional)", async () =>
+        {
+            if (!App.Settings.ZebraFeedback) return (true, "off in Settings: not used");
+            var test = Zebra.ZebraLink.Instance.TestAsync();
+            if (await Task.WhenAny(test, Task.Delay(15000)) != test) throw new Exception("the Zebra Scanner SDK did not answer within 15 s");
+            var status = await test;
+            if (!status.StartsWith("Connected", StringComparison.Ordinal)) throw new Exception(status);
+            return (true, status + "; it should have beeped twice and lit green");
+        });
+
         App.Log.Write("SELFTEST", "", 0, r.Passed ? "passed" : "FAILED: " + string.Join("; ", r.Checks.Where(c => !c.Ok).Select(c => c.Name)));
         var json = JsonSerializer.Serialize(r, new JsonSerializerOptions { WriteIndented = true });
         try { File.WriteAllText(outFile, json); } catch (Exception e) { Console.WriteLine("Could not write report: " + e.Message); }

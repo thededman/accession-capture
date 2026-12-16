@@ -78,6 +78,11 @@ the same name (must become `_2`), and a save while the share is unreachable (mus
 Test files (`ACCESSION-CAPTURE-SELFTEST_*`) are removed from the share afterwards unless `--keep`.
 Writes a JSON report to `%LocalAppData%\AccessionCapture\selftest-report.json`; exit code 0 = passed.
 
+**Zebra DS9308 desk scanner:** works as a keyboard with no set-up in the app. Optionally, with
+Zebra's Scanner SDK on the station and the scanner in USB SNAPI mode, the scanner itself beeps and
+lights on SAVED, warnings and NOT SAVED (Settings → Zebra desk scanner). See
+[docs/zebra-ds9308.md](docs/zebra-ds9308.md).
+
 The by-hand checks the self-test cannot do (the scanner, the beeps, the screen) are in
 [docs/station-test.md](docs/station-test.md).
 

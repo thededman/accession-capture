@@ -24,6 +24,8 @@ public partial class SettingsWindow : Window
         SharePath.Text = s.SharePath;
         Endings.Text = string.Join(Environment.NewLine, AppSettings.CleanEndings(s.Endings));
         ReadQr.IsChecked = s.ReadQrFromCamera;
+        ZebraOn.IsChecked = s.ZebraFeedback;
+        if (s.ZebraFeedback) ZebraNote.Text = "Zebra scanner: " + Zebra.ZebraLink.Instance.Status;
         ModeSystem.IsChecked = s.Appearance == "system";
         ModeLight.IsChecked = s.Appearance == "light";
         ModeDark.IsChecked = s.Appearance == "dark";
@@ -100,9 +102,20 @@ public partial class SettingsWindow : Window
         if (Cameras.SelectedItem is CameraInfo cam) { s.CameraId = cam.Id; s.CameraName = cam.Name; } // nothing chosen: keep waiting for the saved camera
         s.Endings = [.. AppSettings.CleanEndings(Endings.Text.Split('\n'))];
         s.ReadQrFromCamera = ReadQr.IsChecked == true;
+        var zebraWas = s.ZebraFeedback;
+        s.ZebraFeedback = ZebraOn.IsChecked == true;
         s.Appearance = ModeDark.IsChecked == true ? "dark" : ModeLight.IsChecked == true ? "light" : "system";
         App.SaveSettings();
         Appearance.Apply(s.Appearance);
+        if (s.ZebraFeedback != zebraWas) Zebra.ZebraLink.Instance.Apply();
         DialogResult = true;
+    }
+
+    private async void ZebraTest_Click(object sender, RoutedEventArgs e)
+    {
+        ZebraNote.Text = "Looking for the Zebra scanner…";
+        var status = await Zebra.ZebraLink.Instance.TestAsync();
+        ZebraNote.Text = "Zebra scanner: " + status
+            + (status.StartsWith("Connected", StringComparison.Ordinal) ? ". It should beep twice and light green now." : ".");
     }
 }
