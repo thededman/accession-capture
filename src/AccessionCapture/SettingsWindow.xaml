@@ -3,11 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Settings" Width="640" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Surface}" FontFamily="{StaticResource Sans}" Foreground="{DynamicResource Text}" ShowInTaskbar="False">
-    <StackPanel>
-        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="22,16">
+    <!-- Title and buttons stay put; the settings between them scroll when the screen is short (#17). -->
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="22,16">
             <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold"/>
         </Border>
-        <StackPanel Margin="22,16,22,6">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="22,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Btn}" Content="Cancel" MinWidth="96" Margin="0,0,8,0" IsCancel="True"/>
+                <Button Style="{StaticResource BtnPrimary}" Content="Save settings" MinWidth="120" IsDefault="True" Click="Save_Click"/>
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+        <StackPanel Margin="22,16,22,18">
             <TextBlock Style="{StaticResource Caption}" Text="Camera"/>
             <ComboBox x:Name="Cameras"/>
             <TextBlock x:Name="CameraNote" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/>
@@ -61,11 +69,6 @@
             </StackPanel>
             <TextBlock x:Name="AboutText" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
         </StackPanel>
-        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="22,14" Margin="0,12,0,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource Btn}" Content="Cancel" MinWidth="96" Margin="0,0,8,0" IsCancel="True"/>
-                <Button Style="{StaticResource BtnPrimary}" Content="Save settings" MinWidth="120" IsDefault="True" Click="Save_Click"/>
-            </StackPanel>
-        </Border>
-    </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
