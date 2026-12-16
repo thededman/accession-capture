@@ -14,6 +14,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow(Spool spool)
     {
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height; // never taller than the screen: the middle scrolls instead
         _spool = spool;
         Loaded += OnLoaded;
     }

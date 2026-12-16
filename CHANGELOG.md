@@ -6,6 +6,14 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-15
+
+### Fixed
+- **Settings fits short screens** (#17). Since 1.4.0 added the Zebra section, Settings could be
+  taller than the screen, hiding **Save settings** and **Cancel**. The window is now never taller
+  than the screen: the title and the buttons stay put and the settings between them scroll. Why:
+  David, Dec 15: "menu is cut off in this screen size?"
+
 ## [1.4.0] — 2026-12-15
 
 ### Added
