@@ -301,7 +301,7 @@ public partial class MainWindow : Window
 
     private static string KeyFor(int i) => "F" + (i + 2);
 
-    /// <summary>"MATERIALS (F2) or DOCS (F3)", for the banner's hints.</summary>
+    /// <summary>"MATERIALS (F2)", or "MATERIALS (F2) or SLIDES (F3)" with more endings, for the banner's hints.</summary>
     private static string ButtonsHint()
     {
         var e = AppSettings.CleanEndings(App.Settings.Endings);
@@ -336,7 +336,7 @@ public partial class MainWindow : Window
         // keep the banner (SAVED, or what it said), so the tech still sees the result of the last tap.
         if (again) return;
         _mismatchShown = false;
-        SetBanner(Kind.Info, "Case number scanned", $"Place the slides, then tap {ButtonsHint()}.");
+        SetBanner(Kind.Info, "Case number scanned", $"Place the specimens, then tap {ButtonsHint()}.");
     }
 
     /// <summary>An ending's button (or its F key): takes the picture now and saves it as case number + ending.</summary>
@@ -503,7 +503,7 @@ public partial class MainWindow : Window
             CaseNo.Focus();
             CaseNo.SelectAll(); // a hand scan still replaces it
             SetBanner(Kind.Info, replaced ? "Next case read from the label" : "Case number read from the label",
-                $"Check the slides, then tap {ButtonsHint()}.");
+                $"Check the specimens, then tap {ButtonsHint()}.");
             App.Log.Write("QR", fill, 0, replaced ? "case number replaced by the next label in view" : "case number filled from the QR code in view");
             _mismatchShown = false;
             return;
@@ -520,7 +520,7 @@ public partial class MainWindow : Window
             _mismatchShown = false;
             if (Naming.Clean(CaseNo.Text).Length > 0)
                 SetBanner(Kind.Info, _qr.View == QrView.None ? "Case number ready" : "Case numbers match",
-                    $"Check the slides, then tap {ButtonsHint()}.");
+                    $"Check the specimens, then tap {ButtonsHint()}.");
         }
     }
 
@@ -647,8 +647,8 @@ public partial class MainWindow : Window
         var qr = App.Settings.ReadQrFromCamera;
         CaseCaption.Text = qr ? "Case number (read from the label, or scan it)" : "Case number (scan the label)";
         HowTo.Text = qr
-            ? "Lay the samples or folder under the camera, label up (or scan the label). Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."
-            : "Scan the label, then lay the samples or folder under the camera. Tap a button: the picture is taken and saved. The case number stays for the next picture; the next case's scan replaces it. Esc clears.";
+            ? $"Lay the specimens under the camera, label up (or scan the label). Tap {ButtonsHint()}: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."
+            : $"Scan the label, then lay the specimens under the camera. Tap {ButtonsHint()}: the picture is taken and saved. The case number stays for the next picture; the next case's scan replaces it. Esc clears.";
     }
 
     private void BuildEndingButtons()

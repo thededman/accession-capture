@@ -1,9 +1,9 @@
 # Accession Capture: guide for accessioning techs
 
-Accession Capture takes a picture of the slides under the document camera and saves it to the
-case folder share, named after the case number. Scan the case's label with the scanner, lay the
-samples or folder under the camera, then tap **MATERIALS** or **DOCS**: the picture is taken and
-saved in one touch. Upload in CaseVu as before.
+Accession Capture takes a picture of a case's specimens under the document camera and saves it to
+the case folder share, named after the case number. Scan the case's label, lay the specimens under
+the camera, then tap **MATERIALS**: the picture is taken and saved in one touch. One picture per
+case. Upload in CaseVu as before.
 
 A one-page version to keep at the station is in [station-card.html](station-card.html) (open it
 and print).
@@ -25,30 +25,32 @@ If any of these is wrong, see [When something is wrong](#when-something-is-wrong
 
 ## Each case
 
-1. **Scan the case's label** (on the samples or the folder) with the scanner. The case number
-   appears in the box. Under the box, **Saves as** shows both file names (for example
-   `S26-1234_MATERIALS.jpg` and `S26-1234_DOCS.jpg`). No picture is taken yet.
+1. **Scan the case's label** with the scanner (the handheld gun or the desk scanner). The case
+   number appears in the box. Under the box, **Saves as** shows the file name (for example
+   `S26-1234_MATERIALS.jpg`). No picture is taken yet.
 
    ![The case number is in, ready to tap](images/2-case-scanned.jpg)
 
-2. **Lay the samples under the camera, check the picture on the screen,** then **tap MATERIALS**
-   (or press **F2**). The picture is taken at that moment and saved as `<case>_MATERIALS.jpg`.
-3. **For the paperwork,** put it under the camera and **tap DOCS** (or **F3**). The case number is
-   still there: no scanning again.
-4. **Look for the green SAVED banner** and listen for one short high beep after each tap.
+2. **Lay the specimens under the camera, check the picture on the screen,** then **tap
+   MATERIALS** (or press **F2**). The picture is taken at that moment and saved as
+   `<case>_MATERIALS.jpg`.
+3. **Look for the green SAVED banner** and listen for one short high beep.
 
-   ![Both saved for one case](images/3-saved.jpg)
+   ![Saved](images/3-saved.jpg)
 
-5. **Next case:** scan its label. Its number **replaces** the old one. Then upload the pictures in
+4. **Next case:** scan its label. Its number **replaces** the old one. Then upload the picture in
    CaseVu as before.
 
-That is all: scan, tap, tap, check for green.
+That is all: scan, tap, check for green.
+
+- **Tapped MATERIALS twice for one case?** The second picture is kept as `_2` (nothing is
+  overwritten) with an amber **same name again** warning. If it was a mistake, tell your supervisor.
 
 - **Scanned the wrong case number?** Scan the right one: it replaces the first. Or press **Esc** to
   clear it.
 - **A desk scanner that reads all the time** may read the same label again while it is still in
   view. That changes nothing: the number stays and the **SAVED** banner stays up.
-- You can also place the slides first and scan second: the picture is only taken when you press the
+- You can also place the specimens first and scan second: the picture is only taken when you press the
   button.
 - The list **Saved this session** shows each file. **On share** with a check mark means it is
   safely in the case folder.
@@ -98,7 +100,7 @@ Windows user on this PC**.
 | Camera | Which camera to use: the document camera |
 | Save to (the share) | The case folder, `\\nhv-fileserver\Cases`. **Test** checks this PC can write there |
 | Fill the case number from the folder's QR code | **Off** (the default): the scanner fills the case number. On: the camera also reads a QR label in view and fills it in, and two labels in view, or a label that differs from the number in the box, block saving. Leave it off until the labels are big enough for the camera to read from its height (about 20 in above the table) |
-| Endings | One button each, in order (F2, F3, ...): `_MATERIALS` and `_DOCS`. Up to four. Left empty, those two come back |
+| Endings | One button each, in order (F2, F3, ...): `_MATERIALS` only. Up to four. Left empty, `_MATERIALS` comes back |
 | Appearance | System, Light or Dark |
 | Open the log folder | Every save is logged (time, file name, size, result), for checking what happened |
 

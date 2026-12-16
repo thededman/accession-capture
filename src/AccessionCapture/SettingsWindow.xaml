@@ -25,7 +25,7 @@
             <TextBox x:Name="Endings" Style="{StaticResource FieldBox}" FontFamily="{StaticResource Mono}" AcceptsReturn="True"
                      Height="104" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
             <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"
-                       Text="One per line, up to four, for example _MATERIALS and _DOCS: a tap saves S26-1234_MATERIALS.jpg. Left empty, the two defaults come back."/>
+                       Text="One per line, up to four: one button each. _MATERIALS saves S26-1234_MATERIALS.jpg. Left empty, _MATERIALS comes back."/>
 
             <CheckBox x:Name="ReadQr" Margin="0,16,0,0" Focusable="True" MinHeight="36" Content="Fill the case number from the folder's QR code when the camera sees it"/>
 

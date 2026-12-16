@@ -6,6 +6,16 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-15
+
+### Changed
+- **Specimens only: one MATERIALS button** (#13). The paperwork is no longer photographed, so the
+  DOCS button (F3) is gone. Scan the case's label, lay the specimens under the camera, tap
+  **MATERIALS** (F2): one picture per case, saved as `<case>_MATERIALS.jpg`. A station still on the
+  old two buttons moves to the one by itself; endings changed by hand in Settings are kept. A second
+  picture of the same case is still kept as `_2` with the amber warning. Why: David, Dec 15: "We will
+  not need to capture the documents."
+
 ## [1.2.1] — 2026-12-01
 
 ### Changed
