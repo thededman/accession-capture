@@ -167,8 +167,8 @@ public class QrSizeTests
 public class EndingsTests
 {
     [Fact]
-    public void DefaultsAreMaterialsThenDocs() =>
-        Assert.Equal(["_MATERIALS", "_DOCS"], new AppSettings().Endings);
+    public void DefaultIsMaterialsOnly() =>
+        Assert.Equal(["_MATERIALS"], new AppSettings().Endings);
 
     [Fact]
     public void CleanedForFileNamesWithoutBlanksOrRepeats() =>

@@ -1,9 +1,9 @@
 # Accession Capture
 
 A Windows 11 app for an accessioning station: slides sit under a USB document camera, the tech
-scans the CaseVu label with the scanner, lays the samples or folder under the camera, then taps **MATERIALS** or **DOCS**: the picture is taken and
-saved as `<case>_MATERIALS.jpg` or `<case>_DOCS.jpg` in one touch. The case number stays for the
-next picture; the next case's scan replaces it. Reading the label with the camera is an option in
+scans the CaseVu label with the scanner (gun or Zebra desk scanner), lays the case's specimens under the
+camera, then taps **MATERIALS**: the picture is taken and saved as `<case>_MATERIALS.jpg` in one
+touch. One picture per case. The case number stays after a save; the next case's scan replaces it. Reading the label with the camera is an option in
 Settings, off by default: from about 20 in above the table the 0.87 in labels read poorly. The endings are set in Settings.
 
 **For the techs:** [docs/user-guide.md](docs/user-guide.md), and a one-page card to print for the
@@ -20,11 +20,12 @@ One file, `AccessionCapture.exe`, no installer and no .NET install. Copy it anyw
 |---|---|
 | Scan case number (Enter or Tab from the scanner) | Fills in the case number; no picture yet, so the slides can be placed. A new scan replaces it; the same number again (a desk scanner reading a label still in view) changes nothing |
 | Folder's QR code under the camera (only with "Fill the case number from the folder's QR code" on in Settings) | Fills in the case number by itself (only QR codes are read; two codes in view fill nothing). A number in the box that differs from the folder blocks saving with a red banner |
-| MATERIALS (F2) / DOCS (F3) buttons | Takes the picture and saves it with that ending in one step; the saved picture stays on screen for 2 s; the case number stays |
+| MATERIALS (F2) button (one per ending; more endings can be added in Settings, F3...) | Takes the picture and saves it with that ending in one step; the saved picture stays on screen for 2 s; the case number stays |
 | Esc | Clears the case number |
 
 The endings (one button each, in order, up to four) are set in Settings ("Endings",
-`_MATERIALS` and `_DOCS` unless changed).
+`_MATERIALS` only unless changed; a station still on 1.2's `_MATERIALS` and `_DOCS` moves to
+`_MATERIALS` by itself, and endings changed by hand are kept).
 
 The app keeps to the camera chosen in Settings. If it is unplugged, the screen goes black with NO
 CAMERA and it waits for that camera: it never switches to another one (a laptop or room camera
