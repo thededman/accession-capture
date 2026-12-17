@@ -39,7 +39,7 @@ var files = Directory.GetFiles(argv[0])
     .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase))
     .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
 
-Console.WriteLine("picture,expected,result,found,fixed_by_rules,ms,width,height");
+Console.WriteLine("picture,expected,result,found,fixed_by_rules,ms,width,height,mock_form_in_view");
 var tally = new Dictionary<string, int>();
 foreach (var path in files)
 {
@@ -76,7 +76,8 @@ foreach (var path in files)
 
     Console.WriteLine(string.Join(",", name, want ?? "", verdict, string.Join(" ", numbers),
         string.Join(" ", found.Where(f => f.Fixed).Select(f => f.Raw.Replace(",", ";") + "->" + f.Number)),
-        sw.ElapsedMilliseconds, bitmap.PixelWidth, bitmap.PixelHeight));
+        sw.ElapsedMilliseconds, bitmap.PixelWidth, bitmap.PixelHeight,
+        lines.Any(l => l.Contains("MOCK", StringComparison.OrdinalIgnoreCase) || l.Contains("NOT A REAL", StringComparison.OrdinalIgnoreCase)) ? "yes" : "no"));
     if (showText) foreach (var l in lines) Console.WriteLine("    | " + l);
 }
 Console.Error.WriteLine($"{files.Count} pictures: " + string.Join(", ", tally.OrderBy(t => t.Key).Select(t => $"{t.Key} {t.Value}")));
