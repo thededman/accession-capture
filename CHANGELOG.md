@@ -6,6 +6,17 @@ All notable changes to Accession Capture. Format follows
 
 ## [Unreleased]
 
+## [1.4.2] — 2026-12-17
+
+### Fixed
+- **The box empties after a save** (#19). Since 1.3.0 there is one picture per case, but the case
+  number still stayed in the box after a save, so a second tap saved the same case again. Now the
+  box empties after each save, ready for the next case; the SAVED banner still names the file.
+  Scanning the case just saved puts it back with an amber **ALREADY SAVED** note, so a second
+  picture is still possible on purpose. With camera QR reading on, the label still under the
+  camera no longer fills the box with the case just saved. Why: David, Dec 17: "When we take an
+  image, the case did not go away."
+
 ## [1.4.1] — 2026-12-15
 
 ### Fixed

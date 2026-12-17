@@ -30,12 +30,13 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | 13 | Scan, F2, scan, F2 as fast as possible | Both saved under their own case numbers |
 | Z1 | Zebra set-up B ([zebra-ds9308.md](zebra-ds9308.md)); Settings → Test beep | Note says Connected: DS9308…; the scanner beeps twice and lights green |
 | Z2 | Hold `TEST-26-00125` under the DS9308 | The number appears in the box (keyboard emulation) |
-| Z3 | Tap MATERIALS; then MATERIALS again; then unplug the network or block the share and save `TEST-26-00124` | Scanner: two beeps + green; then three beeps + amber (same name again); the PC still says SAVED while the share is down (no scanner red: nothing failed) |
+| Z3 | Tap MATERIALS; then MATERIALS again; then unplug the network or block the share and save `TEST-26-00124` | Scanner: two beeps + green; then three beeps + amber (scan the case number first: the box empties after a save); the PC still says SAVED while the share is down (no scanner red: nothing failed) |
 | Z4 | Unplug the DS9308, tap MATERIALS on a test number | Saves as normal with the PC's beep; the log has a ZEBRA line; plug it back in and Test beep connects again |
 | S0 | Open the app (first run of 1.3.0 on a station that had 1.2.x) | One button, MATERIALS (F2); no DOCS. Settings → Endings shows `_MATERIALS` |
-| S1 | QR reading off (the default). Scan `TEST-26-00125` with the scanner; tap MATERIALS | `TEST-26-00125_MATERIALS.jpg`; the number stays |
-| S1b | Tap MATERIALS again | Amber "same name again", saved as `TEST-26-00125_MATERIALS_2.jpg` |
-| S2 | Right after S1, scan `TEST-26-00125` again (a desk scanner re-reading the label) | The number stays and the green SAVED banner stays up |
+| S1 | QR reading off (the default). Scan `TEST-26-00125` with the scanner; tap MATERIALS | `TEST-26-00125_MATERIALS.jpg`; the box empties |
+| S1b | Tap MATERIALS again, with the box empty | Amber "Scan the case number first"; nothing saved |
+| S2 | Scan `TEST-26-00125` again (a desk scanner re-reading the label) | The number is back with amber ALREADY SAVED |
+| S2b | Tap MATERIALS | Amber "same name again", saved as `TEST-26-00125_MATERIALS_2.jpg`; the box empties |
 | S3 | Scan `TEST-26-00123` | The box shows only `TEST-26-00123`; banner "Case number scanned" |
 | Q0 | Settings: tick "Fill the case number from the folder's QR code" for Q1 to T5, untick it after | |
 | Q1 | Lay Folder A from `docs/test-codes.pdf` under the camera, box empty | Within about a second the box says `TEST-26-00123` and a QR tag shows it; banner "Case number read from the folder" |
@@ -47,8 +48,8 @@ All checks PASS; keep the report (`%LocalAppData%\AccessionCapture\selftest-repo
 | Q7 | Settings: untick the QR option | No tag, no filling; hand scanning works. Tick it again |
 | T1 | Lay the **real-size label** card from `docs/test-codes.pdf` under the camera; run `--selftest` with only it in view | QR step: 1 code, smallest about 80 px or more ("comfortable") |
 | T2 | Same label in view, box empty | Box fills with `TEST-26-00125` |
-| T3 | Tap MATERIALS | `TEST-26-00125_MATERIALS.jpg`; the number stays |
-| T4 | Swap to Folder A | The box changes to `TEST-26-00123` by itself |
+| T3 | Tap MATERIALS | `TEST-26-00125_MATERIALS.jpg`; the box empties and stays empty while that label is in view |
+| T4 | Swap to Folder A | The box fills with `TEST-26-00123` by itself |
 | T5 | Folder A and Folder B both in view; tap MATERIALS | Amber MORE THAN ONE LABEL IN VIEW; nothing saved |
 | 14 | Check the log | One SAVED-LOCAL and one ON-SHARE (or ON-SHARE-RENAMED) line per picture, with sizes |
 | 14a | Settings: clear the ending, save; scan `TEST-0004`, F2 | Saved as `TEST-0004.jpg`. Put `_Materials` back |

@@ -34,22 +34,24 @@ If any of these is wrong, see [When something is wrong](#when-something-is-wrong
 2. **Lay the specimens under the camera, check the picture on the screen,** then **tap
    MATERIALS** (or press **F2**). The picture is taken at that moment and saved as
    `<case>_MATERIALS.jpg`.
-3. **Look for the green SAVED banner** and listen for one short high beep.
+3. **Look for the green SAVED banner** and listen for one short high beep. The box empties, ready
+   for the next case.
 
    ![Saved](images/3-saved.jpg)
 
-4. **Next case:** scan its label. Its number **replaces** the old one. Then upload the picture in
-   CaseVu as before.
+4. **Next case:** scan its label. Then upload the picture in CaseVu as before.
 
 That is all: scan, tap, check for green.
 
-- **Tapped MATERIALS twice for one case?** The second picture is kept as `_2` (nothing is
+- **Need a second picture of the same case?** Scan its label again: an amber **ALREADY SAVED**
+  note says it was just saved. Tap MATERIALS and the second picture is kept as `_2` (nothing is
   overwritten) with an amber **same name again** warning. If it was a mistake, tell your supervisor.
 
 - **Scanned the wrong case number?** Scan the right one: it replaces the first. Or press **Esc** to
   clear it.
-- **A desk scanner that reads all the time** may read the same label again while it is still in
-  view. That changes nothing: the number stays and the **SAVED** banner stays up.
+- **A desk scanner that reads all the time** may read the label again while it is still in view.
+  The number comes back with the amber **ALREADY SAVED** note: move the label away and scan the
+  next case. Tap MATERIALS only if you want another picture of it.
 - You can also place the specimens first and scan second: the picture is only taken when you press the
   button.
 - The list **Saved this session** shows each file. **On share** with a check mark means it is

@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     private bool _caseFromCamera;
     /// <summary>The last finished case number (cleaned): a desk scanner reading the same label again changes nothing.</summary>
     private string _finishedCase = "";
+    /// <summary>The case saved last (cleaned): after a save the box empties, and this case coming back is flagged.</summary>
+    private string _lastSaved = "";
     private int _qrRound;
 
     private Frame? _held;
@@ -336,6 +338,12 @@ public partial class MainWindow : Window
         // keep the banner (SAVED, or what it said), so the tech still sees the result of the last tap.
         if (again) return;
         _mismatchShown = false;
+        if (string.Equals(scanned, _lastSaved, StringComparison.OrdinalIgnoreCase))
+        {
+            // One picture per case: the same label again is most likely a duplicate scan, but a second picture is allowed.
+            SetBanner(Kind.Warn, "ALREADY SAVED", $"{scanned} was just saved. Scan the next case, or tap {ButtonsHint()} only for another picture of this one.");
+            return;
+        }
         SetBanner(Kind.Info, "Case number scanned", $"Place the specimens, then tap {ButtonsHint()}.");
     }
 
@@ -386,12 +394,15 @@ public partial class MainWindow : Window
             _uploader.Wake();
             _mismatchShown = false;
 
-            // The case number stays for the next picture of this case (MATERIALS, then DOCS); the next
-            // case's label replaces it. The saved picture stays up briefly so the tech sees what was saved.
-            _caseFromCamera = true;
-            _caseFinished = true;
-            _finishedCase = Naming.Clean(CaseNo.Text);
-            CaseNo.SelectAll(); // a hand scan replaces it
+            // One picture per case: the box empties for the next case. The SAVED banner names the file, and
+            // the saved picture stays up briefly so the tech sees what was saved.
+            _lastSaved = Naming.Clean(CaseNo.Text);
+            _filling = true;
+            CaseNo.Text = "";
+            _filling = false;
+            _caseFromCamera = false;
+            _caseFinished = false;
+            _finishedCase = "";
             TagText.Text = "SAVED";
             TagText.Foreground = Brushes.White;
             LiveTag.Background = (Brush)FindResource("SavedFill");
@@ -491,7 +502,9 @@ public partial class MainWindow : Window
         if (_busy) return;
 
         // Fill an empty box from the label, or move a camera-filled box on to the next case's label.
-        if (_qr.FillFor(CaseNo.Text, _caseFromCamera) is { } fill)
+        // The label of the case just saved is usually still under the camera: it must not fill the emptied box again.
+        if (_qr.FillFor(CaseNo.Text, _caseFromCamera) is { } fill
+            && !string.Equals(Naming.Clean(fill), _lastSaved, StringComparison.OrdinalIgnoreCase))
         {
             var replaced = Naming.Clean(CaseNo.Text).Length > 0;
             _filling = true;
@@ -647,8 +660,8 @@ public partial class MainWindow : Window
         var qr = App.Settings.ReadQrFromCamera;
         CaseCaption.Text = qr ? "Case number (read from the label, or scan it)" : "Case number (scan the label)";
         HowTo.Text = qr
-            ? $"Lay the specimens under the camera, label up (or scan the label). Tap {ButtonsHint()}: the picture is taken and saved. The case number stays for the next picture; the next case's label replaces it. Esc clears."
-            : $"Scan the label, then lay the specimens under the camera. Tap {ButtonsHint()}: the picture is taken and saved. The case number stays for the next picture; the next case's scan replaces it. Esc clears.";
+            ? $"Lay the specimens under the camera, label up (or scan the label). Tap {ButtonsHint()}: the picture is taken and saved. The box then empties for the next case. Esc clears."
+            : $"Scan the label, then lay the specimens under the camera. Tap {ButtonsHint()}: the picture is taken and saved. The box then empties for the next case. Esc clears.";
     }
 
     private void BuildEndingButtons()
